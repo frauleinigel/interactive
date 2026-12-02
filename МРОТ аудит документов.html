@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аудит кадровых документов (сетка 2x2 + галочки)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f5f7fa; font-family: 'Segoe UI', system-ui, Arial, sans-serif; display: flex; justify-content: center; padding: 20px 16px; }
+        .trainer { max-width: 740px; width: 100%; background: white; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); padding: 20px 24px; min-height: 60vh; }
+        .grid-view { display: block; }
+        .grid-view.hidden { display: none; }
+        .doc-view { display: none; }
+        .doc-view.active { display: block; }
+        .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: nowrap; }
+        .back-btn { background: #16a34a; border: none; border-radius: 30px; padding: 5px 14px; font-weight: 500; font-size: 11px; color: white; cursor: pointer; transition: 0.2s; flex-shrink: 0; white-space: nowrap; }
+        .back-btn:hover { background: #15803d; }
+        .reset-all-btn { background: #facc15; border: none; border-radius: 30px; padding: 5px 14px; font-weight: 500; font-size: 11px; color: #1e293b; cursor: pointer; transition: 0.2s; flex-shrink: 0; white-space: nowrap; }
+        .reset-all-btn:hover { background: #eab308; }
+        .reset-all-btn.hidden { display: none; }
+        .counter { 
+            margin-left: auto; 
+            background: #eef2ff; 
+            padding: 4px 12px; 
+            border-radius: 30px; 
+            font-weight: 600; 
+            font-size: 10px; 
+            color: #4f46e5; 
+            flex-shrink: 0; 
+            line-height: 1.3; 
+            max-width: 160px; 
+            text-align: right; 
+            word-break: break-word; 
+            white-space: normal; 
+        }
+        .grid-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 16px; }
+        .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 520px; margin: 0 auto; }
+        .grid-item { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 24px 12px; text-align: center; cursor: pointer; transition: 0.15s; font-weight: 500; font-size: 14px; color: #0f5e2e; position: relative; }
+        .grid-item:hover { border-color: #a5b4fc; background: #eef2ff; }
+        .grid-item .icon { font-size: 36px; margin-bottom: 8px; }
+        .grid-item.completed::after { content: '✓'; position: absolute; bottom: 8px; right: 12px; font-size: 22px; font-weight: bold; color: #16a34a; background: white; border-radius: 50%; width: 28px; height: 28px; line-height: 28px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .doc-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+        .doc-text { background: #fafcff; padding: 10px 14px; border-radius: 10px; border-left: 4px solid #94a3b8; font-size: 13px; line-height: 1.7; color: #1e293b; margin-bottom: 10px; }
+        .doc-note { font-size: 12px; color: #b45309; background: #fffbeb; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; }
+        .error-word { color: #b91c1c; font-weight: 600; cursor: pointer; text-decoration: underline dotted #b91c1c; padding: 0 2px; transition: background 0.1s; font-size: 13px; }
+        .error-word:hover { background: #fee2e2; border-radius: 3px; }
+        .error-word.resolved { color: #166534; background: #dcfce7; text-decoration: none; cursor: default; border-radius: 4px; padding: 0 4px; }
+        .error-word.failed { background: #fecaca; color: #991b1b; border-radius: 4px; padding: 0 4px; }
+        .options-box { margin: 6px 0 6px 16px; padding: 8px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; display: none; flex-direction: column; gap: 4px; }
+        .options-box.active { display: flex; }
+        .option-item { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; }
+        .option-item input[type="radio"] { margin-top: 2px; accent-color: #4f46e5; width: 14px; height: 14px; }
+        .option-item label { flex: 1; cursor: pointer; }
+        .option-actions { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+        .small-btn { padding: 4px 14px; border-radius: 20px; font-weight: 600; font-size: 11px; border: none; cursor: pointer; transition: 0.2s; }
+        .check-opt-btn { background: #4f46e5; color: white; }
+        .check-opt-btn:hover { background: #4338ca; }
+        .hint-btn { background: #fbbf24; color: #1e293b; }
+        .hint-btn:hover { background: #f59e0b; }
+        .hint-btn.hidden { display: none; }
+        .popup-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.35); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(3px); }
+        .popup-overlay.active { display: flex; }
+        .popup { background: white; border-radius: 18px; padding: 24px 28px; max-width: 420px; width: 90%; box-shadow: 0 25px 50px rgba(0,0,0,0.2); text-align: center; }
+        .popup-message { font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+        .popup-close { background: #e2e8f0; border: none; padding: 6px 22px; border-radius: 30px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .popup-close:hover { background: #cbd5e1; }
+        @media (max-width: 500px) {
+            .trainer { padding: 12px; }
+            .top-bar { gap: 6px; }
+            .back-btn, .reset-all-btn { font-size: 10px; padding: 4px 10px; }
+            .counter { max-width: 130px; font-size: 9px; }
+            .doc-grid { gap: 10px; }
+            .grid-item { padding: 16px 8px; font-size: 12px; }
+            .grid-item .icon { font-size: 28px; }
+            .grid-item.completed::after { font-size: 18px; width: 22px; height: 22px; line-height: 22px; bottom: 4px; right: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="trainer" id="app">
+    <div class="top-bar">
+        <button class="back-btn" id="backBtn">← Назад</button>
+        <button class="reset-all-btn" id="resetAllBtn">Начать заново</button>
+        <div class="counter" id="counterDisplay">Всего исправлено ошибок в документах: 0 из 8</div>
+    </div>
+
+    <div id="gridView" class="grid-view">
+        <div class="grid-title">📁 Выберите документ для проверки</div>
+        <div class="doc-grid" id="docGrid"></div>
+    </div>
+
+    <div id="docView" class="doc-view"></div>
+
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup">
+            <div class="popup-message" id="popupMessage"></div>
+            <button class="popup-close" onclick="closePopup()">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const docsData = [
+        {
+            title: 'Проект приказа об изменении штатного расписания',
+            icon: '📄',
+            template: '«...Установить минимальную заработную плату для сотрудников учреждения с 1 января 2027 года в размере {d1e1}. Расчет и выплату аванса за первую половину января 2027 года производить исходя из величины МРОТ {d1e2}...»',
+            errors: [
+                { id: 'd1e1', text: '27 093 рубля', correctText: '28 935 рублей', correctIndex: 1, options: [
+                    'а) Оставить сумму без изменений, но перенести дату повышения на 1 марта.',
+                    'б) Заменить сумму на новый федеральный МРОТ — 28 935 рублей.',
+                    'в) Изменить формулировку на «минимальный размер оплаты труда» без указания даты.'
+                ]},
+                { id: 'd1e2', text: '27 093 рубля', correctText: '28 935 рублей', correctIndex: 1, options: [
+                    'а) Убрать пункт об авансе, так как он всегда рассчитывается строго по фактическому заработку.',
+                    'б) Указать актуальный размер МРОТ — 28 935 рублей, так как аванс за январь нельзя считать по старому минимуму.',
+                    'в) Прописать, что аванс пересчитывается только сотрудникам, у которых оклад равен МРОТ.'
+                ]}
+            ]
+        },
+        {
+            title: 'Фрагмент штатного расписания',
+            icon: '📋',
+            template: 'Строка 14: «Уборщик служебных помещений, 1 ставка, {d2e1} — вакансия, закрывать в ближайшее время не планируем.» Строка 19: «Дворник, 0,25 ставки, {d2e2}.»',
+            errors: [
+                { id: 'd2e1', text: 'оклад 26 000 рублей', correctText: 'оклад 28 935 рублей', correctIndex: 1, options: [
+                    'а) Перевести вакантную должность на 0,5 ставки.',
+                    'б) Увеличить оклад до 28 935 рублей или исключить строку из штатного расписания. Наличие вакансий с окладом ниже МРОТ — это нарушение.',
+                    'в) Оставить как есть, так как нормы МРОТ защищают только фактически работающих сотрудников.'
+                ]},
+                { id: 'd2e2', text: 'оклад 6 500 рублей', correctText: 'оклад 7 233,75 рубля', correctIndex: 2, options: [
+                    'а) Поднять оклад дворника до полного размера МРОТ — 28 935 рублей.',
+                    'б) Оставить оклад 6 500 рублей, так как это ровно 0,25 от старого оклада уборщика.',
+                    'в) Рассчитать пропорциональный МРОТ для неполной ставки и поднять оклад до 7 233,75 рубля (28 935 × 0,25).'
+                ]}
+            ]
+        },
+        {
+            title: 'Пункт ЛНА (Положения об оплате труда)',
+            icon: '📑',
+            template: '«...5.2. Установить, что {d3e1}. При этом {d3e2}.»',
+            errors: [
+                { id: 'd3e1', text: 'минимальный размер оплаты труда в учреждении составляет 27 093 рубля', correctText: 'минимальный размер оплаты труда не ниже установленного федерального МРОТ', correctIndex: 1, options: [
+                    'а) Поменять формулировку на «минимальный размер оплаты труда в Российской Федерации».',
+                    'б) Убрать конкретную цифру и оставить общую фразу «не ниже установленного федерального МРОТ», чтобы не переутверждать ЛНА при каждом изменении закона.',
+                    'в) Изменить сумму на 28 935 рублей, сохранив остальной текст без изменений.'
+                ]},
+                { id: 'd3e2', text: 'при сравнении заработка с МРОТ в базу в обязательном порядке включаются доплаты за работу в ночное время и в нерабочие праздничные дни', correctText: 'компенсационные выплаты за ночную работу, сверхурочные и праздничные дни начисляются строго поверх МРОТ и в расчетную базу не входят', correctIndex: 1, options: [
+                    'а) Написать, что в базу МРОТ включаются только ночные, а праздничные платятся сверху.',
+                    'б) Указать, что компенсационные выплаты за ночную работу, сверхурочные и праздничные дни начисляются строго поверх МРОТ и в расчетную базу не входят.',
+                    'в) Разрешить включение этих выплат, если они напрямую предусмотрены коллективным договором.'
+                ]}
+            ]
+        },
+        {
+            title: 'Служебная записка в бухгалтерию',
+            icon: '📝',
+            template: '«...Гардеробщик Петров {d4e1}. Смотритель Кузнецова {d4e2}.»',
+            errors: [
+                { id: 'd4e1', text: 'отказался подписать дополнительное соглашение к трудовому договору, поэтому с 1 января начисления производим по старому окладу, акт об отказе не оформляем за ненадобностью', correctText: 'отказался подписать допсоглашение, составлен акт, зарплата не ниже 28 935 рублей', correctIndex: 1, options: [
+                    'а) Считать отказ основанием для увольнения по статье и приостановить январские выплаты.',
+                    'б) Составить акт об отказе, но с января в любом случае начислять Петрову зарплату не ниже 28 935 рублей, так как МРОТ гарантирован законом независимо от согласия работника.',
+                    'в) Не составлять акты, а заменить допсоглашение односторонним уведомлением.'
+                ]},
+                { id: 'd4e2', text: 'находится в отпуске по уходу за ребенком с окладом 27 500 рублей. Изменения в штатное расписание и допсоглашение оформим позже, в день её фактического выхода на работу', correctText: 'в отпуске по уходу, изменения в штатное расписание внесены, допсоглашение направлено', correctIndex: 0, options: [
+                    'а) Внести изменения в штатное расписание до 1 января и направить сотруднице допсоглашение — закон разрешает заключать его в период отсутствия, а подпись она поставит после выхода.',
+                    'б) Начать начисление по новому МРОТ без внесения изменений в штатное расписание организации.',
+                    'в) Оставить оклад без изменений, но временно перевести сотрудницу на 0,5 ставки.'
+                ]}
+            ]
+        }
+    ];
+
+    let solved = {};
+    let attempts = {};
+    let totalSolved = 0;
+    const totalErrors = 8;
+    let currentDocIndex = null;
+
+    function buildGrid() {
+        const grid = document.getElementById('docGrid');
+        grid.innerHTML = '';
+        docsData.forEach((doc, idx) => {
+            const item = document.createElement('div');
+            item.className = 'grid-item';
+            item.dataset.docIndex = idx;
+            item.innerHTML = `<div class="icon">${doc.icon}</div><div>${doc.title}</div>`;
+            item.onclick = () => openDoc(idx);
+            grid.appendChild(item);
+        });
+        updateGridIcons();
+    }
+
+    function updateGridIcons() {
+        document.querySelectorAll('.grid-item').forEach(item => {
+            const idx = parseInt(item.dataset.docIndex);
+            const doc = docsData[idx];
+            const allResolved = doc.errors.every(e => solved[e.id] === true);
+            item.classList.toggle('completed', allResolved);
+        });
+    }
+
+    function renderDocText(doc) {
+        return doc.template.split(/(\{[^}]+\})/).map(part => {
+            const match = part.match(/^\{([^}]+)\}$/);
+            if (match) {
+                const err = doc.errors.find(e => e.id === match[1]);
+                if (err) {
+                    const resolved = solved[err.id] || false;
+                    return `<span class="error-word${resolved ? ' resolved' : ''}" id="place_${err.id}" onclick="openOptions('${err.id}')" data-resolved="${resolved}">${escapeHtml(resolved ? err.correctText : err.text)}</span>`;
+                }
+            }
+            return escapeHtml(part);
+        }).join('');
+    }
+
+    function openDoc(index) {
+        currentDocIndex = index;
+        const doc = docsData[index];
+        const container = document.getElementById('docView');
+        let html = `<div class="doc-card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><strong style="font-size:15px;">${doc.icon} ${doc.title}</strong></div>`;
+        html += `<div class="doc-note">🔴 Красным помечены ошибки. Нажмите на них, чтобы исправить. Исправленные ошибки окрасятся в зелёный. Затем нажмите «Назад», чтобы вернуться к списку.</div>`;
+        html += '<div class="doc-text">' + renderDocText(doc) + '</div>';
+
+        doc.errors.forEach(err => {
+            if (solved[err.id]) return;
+            html += `<div class="options-box" id="options_${err.id}">`;
+            err.options.forEach((optText, optIdx) => {
+                html += `<div class="option-item"><input type="radio" name="radio_${err.id}" value="${optIdx}" id="r_${err.id}_${optIdx}"><label for="r_${err.id}_${optIdx}">${escapeHtml(optText)}</label></div>`;
+            });
+            html += `<div class="option-actions"><button class="small-btn check-opt-btn" onclick="checkOption('${err.id}')">Проверить</button><button class="small-btn hint-btn hidden" id="hint_${err.id}" onclick="showHint('${err.id}')">Показать подсказку</button></div></div>`;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+
+        document.getElementById('gridView').classList.add('hidden');
+        document.getElementById('docView').classList.add('active');
+        document.getElementById('backBtn').style.display = 'inline-block';
+        updateCounter();
+    }
+
+    function showGrid() {
+        document.getElementById('gridView').classList.remove('hidden');
+        document.getElementById('docView').classList.remove('active');
+        document.getElementById('backBtn').style.display = 'none';
+        closePopup();
+        currentDocIndex = null;
+        updateGridIcons();
+    }
+
+    function openOptions(errId) {
+        const place = document.getElementById('place_' + errId);
+        if (!place || place.dataset.resolved === 'true') return;
+        const optBox = document.getElementById('options_' + errId);
+        if (!optBox) return;
+        document.querySelectorAll('.options-box.active').forEach(el => el.classList.remove('active'));
+        optBox.classList.toggle('active');
+    }
+
+    function checkOption(errId) {
+        const optBox = document.getElementById('options_' + errId);
+        if (!optBox) return;
+        const selected = optBox.querySelector('input[type="radio"]:checked');
+        if (!selected) { showMessage('Пожалуйста, выберите вариант.'); return; }
+
+        const val = parseInt(selected.value);
+        let errData = null;
+        for (const d of docsData) {
+            for (const e of d.errors) {
+                if (e.id === errId) { errData = e; break; }
+            }
+            if (errData) break;
+        }
+        if (!errData) return;
+
+        const place = document.getElementById('place_' + errId);
+        if (!place || place.dataset.resolved === 'true') return;
+
+        if (!attempts[errId]) attempts[errId] = 0;
+        attempts[errId]++;
+
+        if (val === errData.correctIndex) {
+            place.innerText = errData.correctText;
+            place.classList.remove('failed');
+            place.classList.add('resolved');
+            place.dataset.resolved = 'true';
+            solved[errId] = true;
+            totalSolved = Object.values(solved).filter(v => v).length;
+            updateCounter();
+            optBox.classList.remove('active');
+            if (totalSolved === totalErrors) showMessage('🎉 Все ошибки найдены! Отлично!');
+        } else {
+            place.classList.remove('resolved');
+            place.classList.add('failed');
+            if (attempts[errId] >= 2) {
+                document.getElementById('hint_' + errId)?.classList.remove('hidden');
+            }
+        }
+    }
+
+    function showHint(errId) {
+        let errData = null;
+        for (const d of docsData) {
+            for (const e of d.errors) {
+                if (e.id === errId) { errData = e; break; }
+            }
+            if (errData) break;
+        }
+        if (!errData) return;
+        const correctText = errData.options[errData.correctIndex].replace(/^[а-я]\)\s*/, '');
+        showMessage(`Подсказка: ${correctText}`);
+    }
+
+    // Глобальный сброс всех документов
+    function resetAll() {
+        for (const d of docsData) {
+            d.errors.forEach(err => {
+                delete solved[err.id];
+                delete attempts[err.id];
+                // также очищаем DOM-элементы, если они есть
+                const place = document.getElementById('place_' + err.id);
+                if (place) {
+                    place.innerText = err.text;
+                    place.classList.remove('resolved', 'failed');
+                    place.dataset.resolved = 'false';
+                }
+                const optBox = document.getElementById('options_' + err.id);
+                if (optBox) {
+                    optBox.classList.remove('active');
+                    optBox.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+                }
+                const hintBtn = document.getElementById('hint_' + err.id);
+                if (hintBtn) hintBtn.classList.add('hidden');
+            });
+        }
+        totalSolved = 0;
+        updateCounter();
+        showGrid(); // возвращает к списку документов
+    }
+
+    function updateCounter() {
+        document.getElementById('counterDisplay').textContent = `Всего исправлено ошибок в документах: ${totalSolved} из 8`;
+    }
+
+    function showMessage(msg) {
+        document.getElementById('popupMessage').textContent = msg;
+        document.getElementById('popupOverlay').classList.add('active');
+    }
+
+    function closePopup() {
+        document.getElementById('popupOverlay').classList.remove('active');
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    buildGrid();
+    document.getElementById('backBtn').addEventListener('click', showGrid);
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    document.getElementById('popupOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closePopup();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экспресс-экспертиза</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 14px;
+            font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .trainer {
+            max-width: 580px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            padding: 18px 20px;
+            position: relative;
+        }
+
+        .case {
+            border: 1px solid #e0e6ed;
+            border-radius: 14px;
+            padding: 12px 14px 14px;
+            background: #ffffff;
+            display: none;
+        }
+
+        .case.active {
+            display: block;
+        }
+
+        .case.locked {
+            opacity: 0.7;
+            pointer-events: none;
+            background: #f9fafb;
+        }
+
+        .case-header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .case-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f5e2e;
+        }
+
+        .case-situation {
+            background: #f4f7fc;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #1d4ed8;
+        }
+
+        .case-question {
+            font-weight: 600;
+            font-size: 13px;
+            color: #7f1d1d;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: #f9f9fb;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: 0.12s;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        .option:hover {
+            background: #eef2ff;
+            border-color: #a5b4fc;
+        }
+
+        .option.selected {
+            background: #e0e7ff;
+            border-color: #6366f1;
+        }
+
+        .option input[type="radio"] {
+            margin-top: 2px;
+            accent-color: #4f46e5;
+            flex-shrink: 0;
+            width: 15px;
+            height: 15px;
+        }
+
+        .option label {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 130px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .input-group span {
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 2px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 12.5px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            line-height: 1.4;
+        }
+
+        .check-btn {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .check-btn:hover {
+            background: #4338ca;
+        }
+
+        .check-btn:disabled {
+            background: #cbd5e1;
+            cursor: default;
+            display: none;
+        }
+
+        .reset-btn {
+            background: #fbbf24;
+            color: #1e293b;
+        }
+
+        .reset-btn:hover {
+            background: #f59e0b;
+        }
+
+        .next-btn {
+            background: #84cc16;
+            color: #1e293b;
+        }
+
+        .next-btn:hover {
+            background: #65a30d;
+        }
+
+        .next-btn.hidden {
+            display: none;
+        }
+
+        .final-screen {
+            border: 1px solid #e0e6ed;
+            border-radius: 14px;
+            padding: 36px 20px;
+            background: #fafcff;
+            text-align: center;
+            display: none;
+        }
+
+        .final-screen.active {
+            display: block;
+        }
+
+        .final-screen h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f5e2e;
+            margin-bottom: 8px;
+        }
+
+        .final-screen p {
+            font-size: 16px;
+            color: #334155;
+            margin-bottom: 20px;
+        }
+
+        .popup-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15,23,42,0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup {
+            background: white;
+            border-radius: 20px;
+            padding: 26px 28px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .popup-message {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+
+        .popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .popup-btn {
+            padding: 7px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .popup-btn.next-btn {
+            background: #84cc16;
+            color: #1e293b;
+        }
+
+        .popup-btn.next-btn:hover {
+            background: #65a30d;
+        }
+
+        .popup-btn.close-btn {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .popup-btn.close-btn:hover {
+            background: #d1d9e6;
+        }
+
+        .success-icon {
+            display: inline-block;
+            width: 42px;
+            height: 42px;
+            background: #10b981;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            line-height: 42px;
+            margin-bottom: 8px;
+        }
+
+        .error-icon {
+            display: inline-block;
+            width: 42px;
+            height: 42px;
+            background: #ef4444;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            line-height: 42px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .trainer { padding: 10px; }
+            .case { padding: 10px 8px; }
+            .case-title { font-size: 16px; }
+            .case-situation { font-size: 12px; padding: 6px 8px; }
+            .case-question { font-size: 12px; }
+            .option { font-size: 11.5px; padding: 5px 8px; }
+            .input-group input { width: 100px; font-size: 13px; }
+            .action-btn { padding: 5px 14px; font-size: 11.5px; }
+            .final-screen h2 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="trainer">
+    <!-- Кейс 1 -->
+    <div class="case active" id="case1" data-case="1">
+        <div class="case-header">
+            <div class="case-title">Кейс №1</div>
+        </div>
+        <div class="case-situation">
+            Оклад библиотекаря за полностью отработанный январь 2027 года (полная ставка, норма времени выполнена) составляет 24 000 рублей. По итогам месяца ему начислена ежемесячная производственная премия по Положению о премировании в размере 6 000 рублей.
+        </div>
+        <div class="case-question">Обязан ли бухгалтер сделать техническую доплату до федерального МРОТ (28 935 руб.) и если да, то в каком размере?</div>
+        <div class="options" id="options1">
+            <div class="option" data-value="a" onclick="selectOption(1, 'a')">
+                <input type="radio" name="case1" id="r1a">
+                <label for="r1a">а) Да, оклад 24 000 рублей ниже МРОТ, поэтому нужно доплатить разницу в размере 4 935 рублей.</label>
+            </div>
+            <div class="option" data-value="b" onclick="selectOption(1, 'b')">
+                <input type="radio" name="case1" id="r1b">
+                <label for="r1b">б) Нет, доплата не требуется. Итоговая январская зарплата сотрудника, входящая в базу (оклад + производственная премия), составляет 30 000 рублей, что выше нового МРОТ.</label>
+            </div>
+            <div class="option" data-value="c" onclick="selectOption(1, 'c')">
+                <input type="radio" name="case1" id="r1c">
+                <label for="r1c">в) Да, премию нельзя учитывать при сравнении с МРОТ, поэтому доплата составит 4 935 рублей.</label>
+            </div>
+        </div>
+        <div class="actions" id="actions1">
+            <button class="action-btn check-btn" id="check1" onclick="checkCase(1)">Проверить</button>
+            <button class="action-btn reset-btn" onclick="resetAll()">Начать заново</button>
+            <button class="action-btn next-btn hidden" id="next1" onclick="goToNextCase(1)">Следующий кейс</button>
+        </div>
+    </div>
+
+    <!-- Кейс 2 -->
+    <div class="case" id="case2" data-case="2">
+        <div class="case-header">
+            <div class="case-title">Кейс №2</div>
+        </div>
+        <div class="case-situation">
+            Оклад хранителя музейных предметов за полностью отработанный январь 2027 года на полной ставке равен 25 000 рублей. Дополнительно весь месяц он временно совмещал обязанности экскурсовода, за что ему начислена доплата за совмещение в размере 10 000 рублей. Больше никаких начислений нет.
+        </div>
+        <div class="case-question">Какую общую сумму начислений за январь должен увидеть сотрудник в расчетном листке с учетом правил МРОТ?</div>
+        <div class="options" id="options2">
+            <div class="option" data-value="a" onclick="selectOption(2, 'a')">
+                <input type="radio" name="case2" id="r2a">
+                <label for="r2a">а) 35 000 рублей. База (оклад 25 000 + совмещение 10 000) превышает МРОТ, доводить ничего не нужно.</label>
+            </div>
+            <div class="option" data-value="b" onclick="selectOption(2, 'b')">
+                <input type="radio" name="case2" id="r2b">
+                <label for="r2b">б) 28 935 рублей. Доплата за совмещение поглощается МРОТ, организация обязана начислить только гарантированный минимум.</label>
+            </div>
+            <div class="option" data-value="c" onclick="selectOption(2, 'c')">
+                <input type="radio" name="case2" id="r2c">
+                <label for="r2c">в) 38 935 рублей. Доплата за совмещение должностей не включается в базу для сравнения с МРОТ. Сначала нужно дотянуть оклад хранителя до МРОТ (доплата 3 935 руб.), а 10 000 руб. начислить строго сверху.</label>
+            </div>
+        </div>
+        <div class="actions" id="actions2">
+            <button class="action-btn check-btn" id="check2" onclick="checkCase(2)">Проверить</button>
+            <button class="action-btn reset-btn" onclick="resetAll()">Начать заново</button>
+            <button class="action-btn next-btn hidden" id="next2" onclick="goToNextCase(2)">Следующий кейс</button>
+        </div>
+    </div>
+
+    <!-- Кейс 3 -->
+    <div class="case" id="case3" data-case="3">
+        <div class="case-header">
+            <div class="case-title">Кейс №3</div>
+        </div>
+        <div class="case-situation">
+            В штат принят руководитель кружка на 0,25 ставки. За месяц он полностью отработал свою норму времени по графику неполного рабочего дня. Других начислений и надбавок у него нет.
+        </div>
+        <div class="case-question">Рассчитайте и введите минимальный размер январской заработной платы для данного сотрудника с учетом нового федерального МРОТ (28 935 руб.). При необходимости округлите результат до копеек по правилам математики.</div>
+        <div class="input-group">
+            <input type="text" id="input3" placeholder="Введите сумму">
+            <span>руб.</span>
+        </div>
+        <div class="actions" id="actions3">
+            <button class="action-btn check-btn" id="check3" onclick="checkCase(3)">Проверить</button>
+            <button class="action-btn reset-btn" onclick="resetAll()">Начать заново</button>
+            <button class="action-btn next-btn hidden" id="next3" onclick="goToNextCase(3)">Следующий кейс</button>
+        </div>
+    </div>
+
+    <!-- Финальный экран -->
+    <div class="final-screen" id="finalScreen">
+        <div style="font-size: 48px; margin-bottom: 12px;">🎉</div>
+        <h2>Упражнение пройдено</h2>
+        <p>Вы — молодец!</p>
+        <button class="action-btn reset-btn" onclick="resetAll()" style="margin-top: 12px;">Начать заново</button>
+    </div>
+
+    <!-- popup -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup">
+            <div id="popupIcon"></div>
+            <div class="popup-message" id="popupMessage"></div>
+            <div class="popup-actions" id="popupActions"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const completed = {1: false, 2: false, 3: false};
+    let selected = {1: null, 2: null, 3: null};
+    let caseLocked = {1: false, 2: false, 3: false};
+
+    function showCase(num) {
+        document.querySelectorAll('.case').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById('case' + num);
+        if (target) target.classList.add('active');
+    }
+
+    function showFinal() {
+        document.querySelectorAll('.case').forEach(el => el.classList.remove('active'));
+        document.getElementById('finalScreen').classList.add('active');
+    }
+
+    function selectOption(caseNum, value) {
+        if (caseLocked[caseNum]) return;
+        selected[caseNum] = value;
+        const container = document.getElementById('options' + caseNum);
+        if (!container) return;
+        const opts = container.querySelectorAll('.option');
+        opts.forEach(opt => {
+            opt.classList.remove('selected');
+            if (opt.dataset.value === value) {
+                opt.classList.add('selected');
+                opt.querySelector('input[type="radio"]').checked = true;
+            }
+        });
+    }
+
+    function showPopup(icon, message, showNext, nextCaseNum) {
+        document.getElementById('popupIcon').innerHTML = icon;
+        document.getElementById('popupMessage').innerText = message;
+        const actionsDiv = document.getElementById('popupActions');
+        actionsDiv.innerHTML = '';
+        if (showNext && nextCaseNum && nextCaseNum <= 3) {
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'popup-btn next-btn';
+            nextBtn.textContent = 'Следующий кейс';
+            nextBtn.onclick = function() {
+                closePopup();
+                goToNextCase(nextCaseNum - 1);
+            };
+            actionsDiv.appendChild(nextBtn);
+        } else if (showNext && nextCaseNum && nextCaseNum > 3) {
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'popup-btn next-btn';
+            nextBtn.textContent = 'Завершить';
+            nextBtn.onclick = function() {
+                closePopup();
+                showFinal();
+            };
+            actionsDiv.appendChild(nextBtn);
+        } else {
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'popup-btn close-btn';
+            closeBtn.textContent = 'OK';
+            closeBtn.onclick = closePopup;
+            actionsDiv.appendChild(closeBtn);
+        }
+        document.getElementById('popupOverlay').classList.add('active');
+    }
+
+    function closePopup() {
+        document.getElementById('popupOverlay').classList.remove('active');
+    }
+
+    function resetAll() {
+        for (let i = 1; i <= 3; i++) {
+            const container = document.getElementById('options' + i);
+            if (container) {
+                const opts = container.querySelectorAll('.option');
+                opts.forEach(opt => {
+                    opt.classList.remove('selected');
+                    opt.querySelector('input[type="radio"]').checked = false;
+                });
+            }
+            if (i === 3) document.getElementById('input3').value = '';
+            selected[i] = null;
+            completed[i] = false;
+            caseLocked[i] = false;
+            const el = document.getElementById('case' + i);
+            if (el) el.classList.remove('locked');
+            const checkBtn = document.getElementById('check' + i);
+            if (checkBtn) { 
+                checkBtn.disabled = false; 
+                checkBtn.style.display = '';
+            }
+            const nextBtn = document.getElementById('next' + i);
+            if (nextBtn) nextBtn.classList.add('hidden');
+        }
+        showCase(1);
+        document.getElementById('finalScreen').classList.remove('active');
+        closePopup();
+    }
+
+    function checkCase(caseNum) {
+        if (caseLocked[caseNum]) return;
+
+        let isCorrect = false;
+        let feedbackCorrect = '';
+        let feedbackError = '';
+
+        if (caseNum === 1) {
+            const val = selected[1];
+            if (!val) { showPopup('<div class="error-icon">✕</div>', 'Пожалуйста, выберите вариант ответа.', false); return; }
+            if (val === 'b') {
+                isCorrect = true;
+                feedbackCorrect = 'Абсолютно точно! Сумма оклада и производственной премии составляет 30 000 рублей. Это больше МРОТ (28 935 руб.), поэтому доплата не нужна, закон не нарушен.';
+            } else if (val === 'a') {
+                feedbackError = 'С МРОТ сравнивают не голый оклад, а суммарную зарплату сотрудника за месяц. Производственная премия входит в этот расчет. Попробуйте еще раз!';
+            } else if (val === 'c') {
+                feedbackError = 'Ошибка. Ежемесячные производственные премии, закрепленные в ЛНА, являются частью системы оплаты труда и напрямую учитываются в базе для МРОТ. Попробуйте еще раз!';
+            }
+        } else if (caseNum === 2) {
+            const val = selected[2];
+            if (!val) { showPopup('<div class="error-icon">✕</div>', 'Пожалуйста, выберите вариант ответа.', false); return; }
+            if (val === 'c') {
+                isCorrect = true;
+                feedbackCorrect = 'Верно! Согласно Постановлению КС № 40-П, совмещение — это работа в измененных условиях. Сначала доводим оклад до МРОТ (28 935 руб.), а доплату за совмещение начисляем строго поверх этой суммы.';
+            } else if (val === 'a') {
+                feedbackError = 'Неверно. Доплата за совмещение начисляется за работу в условиях, отклоняющихся от нормальных. Ее нельзя «прятать» внутри МРОТ. Попробуйте еще раз!';
+            } else if (val === 'b') {
+                feedbackError = 'Ошибка. За совмещение должностей сотруднику положены деньги сверх минималки. Оставлять его на одном МРОТ незаконно. Попробуйте еще раз!';
+            }
+        } else if (caseNum === 3) {
+            const input = document.getElementById('input3').value.trim();
+            if (!input) { showPopup('<div class="error-icon">✕</div>', 'Пожалуйста, введите сумму.', false); return; }
+            let normalized = input.replace(/\s/g, '').replace(',', '.');
+            let num = parseFloat(normalized);
+            if (isNaN(num)) { showPopup('<div class="error-icon">✕</div>', 'Пожалуйста, введите число.', false); return; }
+            const correct = 7233.75;
+            if (Math.abs(num - correct) < 0.005) {
+                isCorrect = true;
+                feedbackCorrect = 'В точку! Для 0,25 ставки МРОТ рассчитывается пропорционально отработанному времени: 28 935 рублей × 0,25 = 7 233,75 рубля.';
+            } else {
+                feedbackError = 'Неверно. На неполной ставке региональный или федеральный МРОТ уменьшается пропорционально вашей доле. Проверьте расчет (28 935 рублей × 0,25) и попробуйте снова.';
+            }
+        }
+
+        if (isCorrect) {
+            completed[caseNum] = true;
+            caseLocked[caseNum] = true;
+            const el = document.getElementById('case' + caseNum);
+            if (el) el.classList.add('locked');
+            const checkBtn = document.getElementById('check' + caseNum);
+            if (checkBtn) { 
+                checkBtn.disabled = true; 
+                checkBtn.style.display = 'none';
+            }
+            const nextBtn = document.getElementById('next' + caseNum);
+            if (nextBtn) nextBtn.classList.remove('hidden');
+
+            const nextNum = caseNum === 3 ? 4 : caseNum + 1;
+            showPopup('<div class="success-icon">✓</div>', feedbackCorrect, true, nextNum);
+        } else {
+            showPopup('<div class="error-icon">✕</div>', feedbackError, false);
+        }
+    }
+
+    function goToNextCase(currentCaseNum) {
+        const nextCase = currentCaseNum + 1;
+        if (nextCase <= 3) {
+            showCase(nextCase);
+            closePopup();
+            const prevNext = document.getElementById('next' + currentCaseNum);
+            if (prevNext) prevNext.classList.add('hidden');
+        } else {
+            showFinal();
+            closePopup();
+        }
+    }
+
+    document.getElementById('popupOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closePopup();
+    });
+</script>
+</body>
+</html>
