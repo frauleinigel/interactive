@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чек-лист. Проверяем гирлянды и пиротехнику</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 60px;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #fff;
+    color: #000;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  header {
+    border-bottom: 3px solid #1a4b8c;
+    padding-bottom: 14px; margin-bottom: 20px;
+    text-align: center;
+  }
+  header h1 { font-size: 26px; margin: 0 0 6px; color: #1a4b8c; }
+  header p {
+    margin: 0;
+    font-size: 20px;
+    color: #cc0000;
+    font-weight: bold;
+  }
+  .meta {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px 24px; margin: 16px 0 22px; font-size: 13px;
+    color: #000;
+  }
+  .meta div { display: flex; flex-direction: column; border-bottom: 1px solid #d0d0d0; }
+  .meta textarea {
+    border: none; background: transparent; width: 100%;
+    font-family: inherit; font-size: 13px; padding: 4px 0 2px;
+    outline: none; resize: vertical; min-height: 36px;
+    line-height: 1.4;
+  }
+  .meta span { color: #666; margin-bottom: 2px; }
+  section {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .sec-head {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 10px 16px;
+    background: #e9eef5;
+    border-bottom: 1px solid #ccc;
+  }
+  .sec-head h2 { font-size: 15px; margin: 0; color: #1a4b8c; }
+  .sec-head code { font-size: 11px; color: #1a4b8c; white-space: nowrap; }
+  ul { list-style: none; margin: 0; padding: 4px 12px 12px; }
+  li {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 10px 14px; align-items: center;
+    padding: 8px 4px; border-bottom: 1px dashed #ccc;
+    font-size: 13.5px;
+  }
+  li:last-child { border-bottom: none; }
+  .q code { display: block; color: #666; font-size: 11px; margin-top: 2px; }
+  .ans { display: flex; gap: 12px; font-size: 11.5px; white-space: nowrap; color: #000; }
+  .ans label {
+    display: flex; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .ans input {
+    accent-color: #1a4b8c;
+    width: 15px; height: 15px;
+  }
+  .legend { font-size: 11.5px; color: #666; margin: 4px 12px 8px; }
+  footer {
+    max-width: 860px; margin: 24px auto 0;
+    display: grid; grid-template-columns: 1.2fr 1fr auto;
+    gap: 16px 24px; font-size: 13px;
+  }
+  footer div { display: flex; flex-direction: column; border-bottom: 1px solid #d0d0d0; }
+  footer textarea {
+    border: none; background: transparent; width: 100%;
+    font-family: inherit; font-size: 13px; padding: 4px 0 2px;
+    outline: none; resize: vertical; min-height: 36px;
+    line-height: 1.4;
+  }
+  footer span { color: #666; margin-bottom: 2px; }
+  .print-btn {
+    text-align: center; margin-top: 30px;
+  }
+  .print-btn button {
+    background: #28a745; color: #fff;
+    border: none; border-radius: 6px;
+    padding: 12px 32px; font-size: 16px;
+    cursor: pointer;
+  }
+  .print-btn button:hover { background: #218838; }
+  .actuality {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-top: -10px;
+    margin-bottom: 16px;
+  }
+  @media print {
+    body { background: #fff; padding: 12px; }
+    section { break-inside: avoid; box-shadow: none; }
+    .print-btn { display: none; }
+    .meta div, footer div { border-bottom: 1px solid #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Чек-лист</h1>
+    <p>Проверяем гирлянды и пиротехнику · перед мероприятием с массовым пребыванием людей (≥ 50 человек)</p>
+  </header>
+  <div class="actuality">Актуально на декабрь 2026</div>
+
+  <div class="meta">
+    <div><span>Учреждение / объект:</span><textarea rows="2"></textarea></div>
+    <div><span>Мероприятие:</span><textarea rows="2"></textarea></div>
+    <div><span>Дата и время:</span><textarea rows="2"></textarea></div>
+    <div><span>Ответственный (ФИО, должность):</span><textarea rows="2"></textarea></div>
+  </div>
+
+  <!-- Секция 1 -->
+  <section>
+    <div class="sec-head"><h2>Гирлянды и иллюминация</h2><code>ППР п. 21, 22</code></div>
+    <ul>
+      <li>
+        <div class="q">На мероприятии применяются только гирлянды и иллюминация с сертификатом соответствия<code>п. 21 — «имеющие соответствующие сертификаты соответствия»</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r1" value="yes">Да</label>
+          <label><input type="radio" name="r1" value="no">Нет</label>
+          <label><input type="radio" name="r1" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">При неисправности (нагрев, повреждение изоляции, искрение) иллюминация немедленно обесточивается<code>п. 21</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r2" value="yes">Да</label>
+          <label><input type="radio" name="r2" value="no">Нет</label>
+          <label><input type="radio" name="r2" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Дуговые прожекторы со степенью защиты менее IP54 и свечи на объекте с массовым пребыванием не применяются<code>п. 22 — свечи допустимы только культовые</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r3" value="yes">Да</label>
+          <label><input type="radio" name="r3" value="no">Нет</label>
+          <label><input type="radio" name="r3" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Помещения осмотрены перед началом мероприятия; дежурство ответственных лиц на сцене и в зале обеспечено<code>п. 21 — 50 человек и более</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r4" value="yes">Да</label>
+          <label><input type="radio" name="r4" value="no">Нет</label>
+          <label><input type="radio" name="r4" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">В помещении без электрического освещения мероприятие не проводится в тёмное время суток<code>п. 21 — только в светлое время, при естественном освещении</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r5" value="yes">Да</label>
+          <label><input type="radio" name="r5" value="no">Нет</label>
+          <label><input type="radio" name="r5" value="np">НП</label>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Секция 2 -->
+  <section>
+    <div class="sec-head"><h2>Ёлка и зал</h2><code>ППР п. 21</code></div>
+    <ul>
+      <li>
+        <div class="q">Ёлка установлена на устойчивом основании, не загромождает эвакуационные пути и выходы<code>п. 21</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r6" value="yes">Да</label>
+          <label><input type="radio" name="r6" value="no">Нет</label>
+          <label><input type="radio" name="r6" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Ветки ёлки — не ближе 1 м от стен и потолков из горючих материалов и от приборов отопления/кондиционирования<code>п. 21 — исключение: материалы не ниже Г1, В1, Д2, Т2</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r7" value="yes">Да</label>
+          <label><input type="radio" name="r7" value="no">Нет</label>
+          <label><input type="radio" name="r7" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Декор из горючих материалов заменён на негорючий или обработан огнезащитным составом (качество обработки подтверждено)<code>п. 457 по аналогии; рекомендация для оформления зала</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r8" value="yes">Да</label>
+          <label><input type="radio" name="r8" value="no">Нет</label>
+          <label><input type="radio" name="r8" value="np">НП</label>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Секция 3 -->
+  <section>
+    <div class="sec-head"><h2>Бытовая пиротехника и уличный фейерверк</h2><code>ППР п. 441–442</code></div>
+    <ul>
+      <li>
+        <div class="q">Пиротехника НЕ применяется в зданиях и сооружениях, на кровлях, балконах, лоджиях, выступающих частях фасадов<code>п. 442 — исключение: сценические эффекты, профессиональные изделия техназначения, огневые эффекты с комплексом мероприятий</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r9" value="yes">Да</label>
+          <label><input type="radio" name="r9" value="no">Нет</label>
+          <label><input type="radio" name="r9" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">В помещении — только хлопушки и бенгальские свечи I класса опасности; остальная пиротехника запрещена<code>п. 442 — «за исключением хлопушек и бенгальских свечей, соответствующих 1 классу»</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r10" value="yes">Да</label>
+          <label><input type="radio" name="r10" value="no">Нет</label>
+          <label><input type="radio" name="r10" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Запуск не ведётся на территориях взрывопожароопасных объектов и в полосах отчуждения ЛЭП<code>п. 442</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r11" value="yes">Да</label>
+          <label><input type="radio" name="r11" value="no">Нет</label>
+          <label><input type="radio" name="r11" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Безопасное расстояние до зданий и зрителей определено по инструкции изготовителя конкретного изделия<code>п. 441</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r12" value="yes">Да</label>
+          <label><input type="radio" name="r12" value="no">Нет</label>
+          <label><input type="radio" name="r12" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">На площадке запуска запрещено курить и разводить огонь; изделия не оставляются без присмотра<code>п. 441</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r13" value="yes">Да</label>
+          <label><input type="radio" name="r13" value="no">Нет</label>
+          <label><input type="radio" name="r13" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Назначена организация (лицо), ответственная за безопасность при устройстве фейерверка<code>п. 441</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r14" value="yes">Да</label>
+          <label><input type="radio" name="r14" value="no">Нет</label>
+          <label><input type="radio" name="r14" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">После запуска территория осмотрена и очищена от отработавших, несработавших изделий и их опасных элементов<code>п. 441</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r15" value="yes">Да</label>
+          <label><input type="radio" name="r15" value="no">Нет</label>
+          <label><input type="radio" name="r15" value="np">НП</label>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Секция 4 -->
+  <section>
+    <div class="sec-head"><h2>Закупка и приёмка пиротехники</h2><code>ТР ТС 006/2011</code></div>
+    <ul>
+      <li>
+        <div class="q">Класс опасности изделия — I–III (бытовое назначение); IV–V класс (техническое назначение) для продажи населению не закупается<code>ТР ТС 006/2011 п. 1.1 — классы по потенциальной опасности</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r16" value="yes">Да</label>
+          <label><input type="radio" name="r16" value="no">Нет</label>
+          <label><input type="radio" name="r16" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Есть сертификат/декларация соответствия с указанием класса опасности; на изделии — знак ЕАС<code>ТР ТС 006/2011 — обязательное подтверждение соответствия</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r17" value="yes">Да</label>
+          <label><input type="radio" name="r17" value="no">Нет</label>
+          <label><input type="radio" name="r17" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Маркировка содержит: предупреждение и класс опасности, инструкцию, дату окончания срока годности, перечень опасных факторов и размер опасной зоны<code>ТР ТС 006/2011 пп. 10.2 — маркировочные обозначения</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r18" value="yes">Да</label>
+          <label><input type="radio" name="r18" value="no">Нет</label>
+          <label><input type="radio" name="r18" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Срок годности не истёк, упаковка цела, инструкция на русском языке<code>ТР ТС 006/2011 — маркировка и обращение</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r19" value="yes">Да</label>
+          <label><input type="radio" name="r19" value="no">Нет</label>
+          <label><input type="radio" name="r19" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Изделия хранятся вне объекта и прилегающей территории; на объект попадают только на время подготовки и применения<code>ППР п. 455 — запрет складирования и хранения</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r20" value="yes">Да</label>
+          <label><input type="radio" name="r20" value="no">Нет</label>
+          <label><input type="radio" name="r20" value="np">НП</label>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Секция 5 (исправленная) -->
+  <section>
+    <div class="sec-head"><h2>Сценические эффекты и профессиональная пиротехника</h2><code>ППР п. 449–458 · ТР ТС 006/2011</code></div>
+    <ul>
+      <li>
+        <div class="q">Применяются изделия не выше II класса опасности<code>п. 449</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r21" value="yes">Да</label>
+          <label><input type="radio" name="r21" value="no">Нет</label>
+          <label><input type="radio" name="r21" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Регламент согласован с органом местного самоуправления не менее чем за 14 календарных дней, приложены спецификация оборудования и схема размещения<code>п. 450</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r22" value="yes">Да</label>
+          <label><input type="radio" name="r22" value="no">Нет</label>
+          <label><input type="radio" name="r22" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">У оборудования есть возможность экстренного дистанционного отключения<code>п. 451</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r23" value="yes">Да</label>
+          <label><input type="radio" name="r23" value="no">Нет</label>
+          <label><input type="radio" name="r23" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Радиус опасной зоны ≤ 5 м; зона выделена «тяжёлым барьером»; изделия установлены с учётом радиусов<code>п. 452</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r24" value="yes">Да</label>
+          <label><input type="radio" name="r24" value="no">Нет</label>
+          <label><input type="radio" name="r24" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Площадки установки жёстко закреплены (устойчивость за счёт большой площади опоры/веса), покрытие — негорючее или с подтверждённой огнезащитной обработкой<code>п. 452</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r25" value="yes">Да</label>
+          <label><input type="radio" name="r25" value="no">Нет</label>
+          <label><input type="radio" name="r25" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Оборудование эксплуатируется строго по инструкции (паспорту) изготовителя<code>п. 453</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r26" value="yes">Да</label>
+          <label><input type="radio" name="r26" value="no">Нет</label>
+          <label><input type="radio" name="r26" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Организованы ≥ 2 пожарных поста визуального контроля; каждый — 2 огнетушителя ранга 4А и покрывало для изоляции очага<code>п. 454 — посты на период мероприятия, подготовки и монтажа/демонтажа</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r27" value="yes">Да</label>
+          <label><input type="radio" name="r27" value="no">Нет</label>
+          <label><input type="radio" name="r27" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Приказом руководителя назначено ответственное лицо на период подготовки и проведения (монтаж, демонтаж, эксплуатация)<code>п. 454</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r28" value="yes">Да</label>
+          <label><input type="radio" name="r28" value="no">Нет</label>
+          <label><input type="radio" name="r28" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Исключено: применение эффектов при людях в опасном радиусе; применение в зданиях IV–V степени огнестойкости; неисправное/повреждённое оборудование; хранение пиротехники и баллонов с горючими газами на объекте<code>п. 455</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r29" value="yes">Да</label>
+          <label><input type="radio" name="r29" value="no">Нет</label>
+          <label><input type="radio" name="r29" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Проверка исправности и герметичности оборудования с горючими газами — не ранее чем за 2 часа до начала применения (анализ проб воздушной среды)<code>п. 456</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r30" value="yes">Да</label>
+          <label><input type="radio" name="r30" value="no">Нет</label>
+          <label><input type="radio" name="r30" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">Временные сценические конструкции — из негорючих материалов или с подтверждённой огнезащитной обработкой; закрытые пространства под ними защищены АПС, совместимой с общей системой противопожарной защиты<code>п. 457</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r31" value="yes">Да</label>
+          <label><input type="radio" name="r31" value="no">Нет</label>
+          <label><input type="radio" name="r31" value="np">НП</label>
+        </div>
+      </li>
+      <li>
+        <div class="q">При переводе систем противопожарной защиты с автоматического на ручной пуск техперсонал переведён приказом в усиленный режим; выполнен комплекс дополнительных инженерно-технических и организационных мероприятий<code>п. 458</code></div>
+        <div class="ans">
+          <label><input type="radio" name="r32" value="yes">Да</label>
+          <label><input type="radio" name="r32" value="no">Нет</label>
+          <label><input type="radio" name="r32" value="np">НП</label>
+        </div>
+      </li>
+    </ul>
+    <div class="legend">Формат «да / нет / не распространяется» — формат проверочного листа по ст. 53 Закона № 248‑ФЗ. С 26.09.2026 действует единая форма (приказ МЧС России от 14.07.2026 № 525); вопрос по сценическим эффектам и пиротехнике в ней — № 27: пп. 449–458 ППР № 1479 и ТР ТС 006/2011. Отраслевые формы приказа № 78 не действуют.</div>
+  </section>
+
+  <div class="print-btn">
+    <button onclick="window.print()">Сохранить PDF</button>
+  </div>
+
+  <footer>
+    <div><span>Ответственный за проведение мероприятия:</span><textarea rows="3"></textarea></div>
+    <div><span>Дата заполнения:</span><textarea rows="3"></textarea></div>
+    <div><span>Подпись:</span><textarea rows="3"></textarea></div>
+  </footer>
+</div>
+</body>
+</html>
