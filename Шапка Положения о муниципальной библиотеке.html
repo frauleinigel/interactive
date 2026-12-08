@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: Шапка Положения о муниципальной библиотеке</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .trainer {
+            width: 100%;
+            max-width: 1100px;
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px 16px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            display: table;
+            border-collapse: separate;
+            border-spacing: 16px 0;
+        }
+        .left {
+            display: table-cell;
+            width: auto;
+            vertical-align: top;
+        }
+        .right {
+            display: table-cell;
+            width: 300px;
+            vertical-align: top;
+        }
+        @media (max-width: 750px) {
+            .right { width: 240px; }
+        }
+        @media (max-width: 550px) {
+            .trainer {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .left, .right { display: block; flex: 0 0 auto; }
+            .left { min-width: 260px; }
+            .right { width: 240px; }
+        }
+
+        .title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        .title small {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .head-zone {
+            background: #f1f5f9;
+            border: 2px dashed #b8c9e0;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            min-height: 100px;
+        }
+        .head-zone.drag-over {
+            border-color: #3b82f6;
+            background: #eef4ff;
+        }
+        .head-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 48px;
+        }
+        .head-content:empty::after {
+            content: 'перетащите сюда нужные карточки';
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+        .head-content .card {
+            flex: 0 1 auto;
+            max-width: 100%;
+        }
+
+        .pool {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 10px 14px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        .pool-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .pool-container .completed-message {
+            color: #16a34a;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 20px;
+            text-align: center;
+            background: #f0fdf4;
+            border-radius: 8px;
+            border: 2px solid #86efac;
+        }
+
+        .card {
+            background: #e6f2ff;
+            border: 2px solid #4a90e2;
+            border-radius: 4px;
+            padding: 4px 6px;
+            font-size: 0.75rem;
+            line-height: 1.3;
+            color: #0f172a;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.1s, opacity 0.1s, box-shadow 0.1s;
+            touch-action: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+        .card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(74,144,226,0.15);
+        }
+        .card:active, .card.dragging {
+            cursor: grabbing;
+            opacity: 0.6;
+        }
+
+        .trash-zone {
+            background: #fff5f5;
+            border: 2px dashed #feb2b2;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .trash-zone.drag-over {
+            border-color: #e53e3e;
+            background: #ffeaea;
+        }
+        .trash-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #b91c1c;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .trash-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            min-height: 36px;
+        }
+        .trash-content:empty::after {
+            content: 'перетащите сюда лишние карточки';
+            color: #cbd5e0;
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+        .trash-content .card {
+            flex: 0 1 auto;
+            min-width: 100px;
+            max-width: 220px;
+            font-size: 0.75rem;
+            padding: 4px 6px;
+            border-color: #e53e3e;
+            background: #fff0f0;
+        }
+
+        .reset-all-wrapper {
+            margin-top: 12px;
+            text-align: center;
+        }
+        .btn-reset-all {
+            background: #f59e0b;
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(245,158,11,0.3);
+        }
+        .btn-reset-all:hover {
+            background: #d97706;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 14px;
+            max-width: 480px;
+            width: 90%;
+            padding: 20px 24px 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal .close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            font-size: 1.6rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #94a3b8;
+            background: none;
+            border: none;
+            padding: 0 4px;
+            transition: color 0.2s;
+        }
+        .modal .close:hover { color: #1e293b; }
+        .modal h2 { font-size: 1.3rem; margin-bottom: 10px; }
+        .modal p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 8px; color: #334155; }
+        .modal .btn-ok {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .modal .btn-ok:hover { background: #2563eb; }
+        .modal .btn-reset-undo {
+            background: #f59e0b;
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .modal .btn-reset-undo:hover { background: #d97706; }
+        .modal-error h2 { color: #dc2626; }
+        .modal-success h2 { color: #16a34a; }
+    </style>
+</head>
+<body>
+    <div class="trainer">
+        <div class="left">
+            <div class="head-zone drop-zone" data-zone="head">
+                <div class="title">📋 Шапка Положения о муниципальной библиотеке</div>
+                <div class="head-content" aria-live="polite"></div>
+            </div>
+            <div class="trash-zone drop-zone" data-zone="trash">
+                <div class="trash-header">🗑️ Корзина</div>
+                <div class="trash-content"></div>
+            </div>
+            <div class="reset-all-wrapper">
+                <button class="btn-reset-all" id="resetAllBtn">🔄 Сбросить все</button>
+            </div>
+        </div>
+        <div class="right">
+            <div class="pool" data-zone="pool">
+                <div class="title">🃏 Карточки <small>перетащите</small></div>
+                <div class="pool-container" id="poolContainer">
+                    <!-- карточки будут добавлены скриптом в случайном порядке -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка успеха -->
+    <div class="modal-overlay" id="modalSuccess">
+        <div class="modal modal-success">
+            <button class="close" id="closeSuccess">&times;</button>
+            <h2>✅ Верно!</h2>
+            <div id="successDetails"></div>
+            <button class="btn-ok" id="btnSuccessOk">Хорошо</button>
+        </div>
+    </div>
+
+    <!-- Модалка ошибки -->
+    <div class="modal-overlay" id="modalError">
+        <div class="modal modal-error">
+            <h2>❌ Ошибка</h2>
+            <div id="errorDetails"></div>
+            <button class="btn-reset-undo" id="btnResetUndo">↩️ Вернуть карточку</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+            const container = document.querySelector('.trainer');
+            const headZone = container.querySelector('.head-zone');
+            const headContent = container.querySelector('.head-content');
+            const poolContainer = document.getElementById('poolContainer');
+            const poolZone = container.querySelector('.pool');
+            const trashZone = container.querySelector('.trash-zone');
+            const trashContent = container.querySelector('.trash-content');
+
+            const modalSuccess = document.getElementById('modalSuccess');
+            const modalError = document.getElementById('modalError');
+            const successDetails = document.getElementById('successDetails');
+            const errorDetails = document.getElementById('errorDetails');
+
+            function closeAllModals() {
+                modalSuccess.classList.remove('show');
+                modalError.classList.remove('show');
+            }
+
+            document.getElementById('closeSuccess').addEventListener('click', closeAllModals);
+            document.getElementById('btnSuccessOk').addEventListener('click', closeAllModals);
+            modalSuccess.addEventListener('click', e => { if (e.target === modalSuccess) closeAllModals(); });
+
+            // Состояние карт
+            const placement = new Map();
+
+            // Все id карточек в исходном порядке (для справки)
+            const allIds = [
+                'correct-1', 'correct-2', 'correct-3', 'correct-4', 'correct-5',
+                'trap-1', 'trap-2', 'trap-3', 'trap-4', 'trap-5', 'trap-6'
+            ];
+
+            // Шаблоны карточек (HTML) – будем создавать элементы из строк
+            const cardHTML = {
+                'correct-1': 'Библиотека — информационная, культурная, просветительская организация с системным фондом документов',
+                'correct-2': 'Права граждан на библиотечное обслуживание приоритетны по отношению к правам государства и учредителей',
+                'correct-3': 'Общедоступные библиотеки предоставляют пользователям бесплатный базовый пакет услуг',
+                'correct-4': 'В деятельности библиотек полностью запрещается государственная или иная цензура',
+                'correct-5': 'Библиотека самостоятельно определяет содержание, методики и конкретные формы своей работы',
+                'trap-1': 'Порядок записи граждан, сроки возврата книг и правила поведения в залах',
+                'trap-2': 'Обязанности читателей: бережно относиться к фонду, компенсировать ущерб в случае утери книг',
+                'trap-3': 'Федеральный закон № 273-ФЗ "Об образовании в Российской Федерации"',
+                'trap-4': 'Право вести приносящую доход деятельность и оказывать дополнительные платные услуги',
+                'trap-5': 'Преимущественное право на первоочередное получение литературы по государственным программам',
+                'trap-6': 'Запрет на реорганизацию или ликвидацию учреждения в селе без опроса местных жителей'
+            };
+
+            // Функция перемешивания массива (Fisher-Yates)
+            function shuffle(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            // Создание элемента карточки по id
+            function createCardElement(id) {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.draggable = true;
+                div.dataset.type = id.startsWith('correct') ? 'correct' : 'trap';
+                div.dataset.id = id;
+                div.textContent = cardHTML[id];
+                return div;
+            }
+
+            // Инициализация пула (перемешанные карточки)
+            function initPool() {
+                // Очищаем poolContainer
+                poolContainer.innerHTML = '';
+                // Перемешиваем порядок id
+                const shuffled = shuffle([...allIds]);
+                shuffled.forEach(id => {
+                    const card = createCardElement(id);
+                    poolContainer.appendChild(card);
+                    placement.set(id, 'pool');
+                });
+            }
+
+            // Сброс всего (перемешиваем карточки заново)
+            function resetAll() {
+                closeAllModals();
+                history = [];
+                removeCompletedMessage();
+
+                // Очищаем все зоны
+                headContent.innerHTML = '';
+                trashContent.innerHTML = '';
+                poolContainer.innerHTML = '';
+
+                // Перемешиваем и создаём карточки заново
+                const shuffled = shuffle([...allIds]);
+                shuffled.forEach(id => {
+                    const card = createCardElement(id);
+                    poolContainer.appendChild(card);
+                    placement.set(id, 'pool');
+                });
+
+                document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+                // Сбрасываем стили карточек (если были подсвечены)
+                document.querySelectorAll('.card').forEach(c => {
+                    c.style.borderColor = '';
+                    c.style.background = '';
+                    c.classList.remove('dragging');
+                });
+            }
+
+            // Функции для завершения (показать сообщение) и удаления сообщения
+            function showCompletedMessage() {
+                removeCompletedMessage();
+                const message = document.createElement('div');
+                message.className = 'completed-message';
+                message.textContent = 'Все карточки на месте — тренажер пройден!';
+                poolContainer.appendChild(message);
+            }
+
+            function removeCompletedMessage() {
+                const msg = poolContainer.querySelector('.completed-message');
+                if (msg) msg.remove();
+            }
+
+            // История для undo
+            let history = [];
+            let isUndoing = false;
+
+            // Обратная связь (тексты из задания, без "Верно!" и "Ошибка!" в начале)
+            const feedback = {
+                // ── Правильные карточки ──
+                'correct-1__head': 'Это базовое определение из статьи 1 закона. Любое Положение всегда начинается с юридического закрепления статуса организации — что именно мы создаем.',
+                'correct-1__trash': 'Без этой формулировки документ потеряет предмет регулирования. Мы обязаны зафиксировать в шапке Положения, что учреждение является именно библиотекой, а не складом или архивом.',
+                'correct-1__pool': 'Без этой формулировки документ потеряет предмет регулирования. Мы обязаны зафиксировать в шапке Положения, что учреждение является именно библиотекой, а не складом или архивом.',
+
+                'correct-2__head': 'Главный вектор статьи 5 закона. Эта строчка в шапке Положения сразу определяет баланс интересов: библиотека работает прежде всего для людей, а не для удобства чиновников.',
+                'correct-2__trash': 'Интересы читателя — это высший приоритет закона. Если убрать этот пункт из шапки, Положение превратится в сухой ведомственный регламент, ущемляющий права пользователей.',
+                'correct-2__pool': 'Интересы читателя — это высший приоритет закона. Если убрать этот пункт из шапки, Положение превратится в сухой ведомственный регламент, ущемляющий права пользователей.',
+
+                'correct-3__head': 'Это фундаментальная государственная гарантия равенства из статьи 7. Шапка Положения муниципальной библиотеки должна сразу декларировать бесплатность и общедоступность ее основных фондов.',
+                'correct-3__trash': 'Бесплатность основы — это то, на чем держится вся сеть общедоступных библиотек. Отправляя эту карточку в корзину, вы лишаете документ его главного социального фундамента.',
+                'correct-3__pool': 'Бесплатность основы — это то, на чем держится вся сеть общедоступных библиотек. Отправляя эту карточку в корзину, вы лишаете документ его главного социального фундамента.',
+
+                'correct-4__head': 'Прямое требование статьи 12 закона и Конституции РФ. Этот пункт в шапке защищает право читателей на свободу информации, а коллектив — от необоснованного давления.',
+                'correct-4__trash': 'Запрет цензуры — незыблемое законное основание нашей работы. Ему место на самом верху документа, чтобы никто не мог диктовать учреждению ограничения по идеологическим мотивам.',
+                'correct-4__pool': 'Запрет цензуры — незыблемое законное основание нашей работы. Ему место на самом верху документа, чтобы никто не мог диктовать учреждению ограничения по идеологическим мотивам.',
+
+                'correct-5__head': 'Каркас творческой автономии из статьи 13. Мы фиксируем это в вводной части, чтобы защитить право коллектива самому выбирать форматы проектов и сценарии мероприятий.',
+                'correct-5__trash': 'Это не просто рядовое право, это гарантия независимости вашей работы от прямого вмешательства учредителя. Пункт должен быть в шапке Положения как защитный щит.',
+                'correct-5__pool': 'Это не просто рядовое право, это гарантия независимости вашей работы от прямого вмешательства учредителя. Пункт должен быть в шапке Положения как защитный щит.',
+
+                // ── Ловушки ──
+                'trap-1__trash': 'Вы абсолютно правы. Это чистая локальная конкретика и правила из жизни. В шапке Положения им делать нечего — их место внутри отдельного документа «Правила пользования библиотекой».',
+                'trap-1__head': 'В шапку выносятся только общие нормы федерального законодательства. Сроки выдачи книг и правила поведения каждая библиотека пишет под себя сама — в Положении этой конкретике не место.',
+                'trap-1__pool': 'В шапку выносятся только общие нормы федерального законодательства. Сроки выдачи книг и правила поведения каждая библиотека пишет под себя сама — в Положении этой конкретике не место.',
+
+                'trap-2__trash': 'Точный выбор. Закон действительно обязывает читателей беречь книги, но формулировка этих обязанностей — задача Правил пользования, а не вводной части Положения.',
+                'trap-2__head': 'Вы перепутали документы. Шапка Положения определяет статус самого учреждения на основе закона, а конкретные обязанности и штрафы для читателей детально расписывают в Правилах пользования.',
+                'trap-2__pool': 'Вы перепутали документы. Шапка Положения определяет статус самого учреждения на основе закона, а конкретные обязанности и штрафы для читателей детально расписывают в Правилах пользования.',
+
+                'trap-3__trash': 'Отличная внимательность! Мы собираем документ для муниципальной библиотеки, которая относится к ведомству культуры. Закон об образовании нужен только школьным и вузовским библиотекам.',
+                'trap-3__head': 'Ловушка сработала. Да, библиотеки ведут просветительскую деятельность, но муниципальная сеть не подчиняется Минпросвещения. Закон об образовании в шапке нашего Положения — это грубая юридическая ошибка.',
+                'trap-3__pool': 'Ловушка сработала. Да, библиотеки ведут просветительскую деятельность, но муниципальная сеть не подчиняется Минпросвещения. Закон об образовании в шапке нашего Положения — это грубая юридическая ошибка.',
+
+                'trap-4__trash': 'Точно. Возможность зарабатывать у библиотеки есть, но это приносящее доход хозяйственное право. Оно прописывается в специальном экономическом разделе Положения, а не в его вводной правовой шапке.',
+                'trap-4__head': 'Платные услуги — это экономическое право, а не нормативный фундамент учреждения. Перенос этой карточки в шапку превращает культурное Положение в устав коммерческой фирмы.',
+                'trap-4__pool': 'Платные услуги — это экономическое право, а не нормативный фундамент учреждения. Перенос этой карточки в шапку превращает культурное Положение в устав коммерческой фирмы.',
+
+                'trap-5__trash': 'Правильно. Это сугубо снабженческое право библиотеки на комплектование (например, на получение Православной энциклопедии). В шапке Положения, где закрепляются основы, этот пункт избыточен.',
+                'trap-5__head': 'Привилегии при закупке книг важны для комплектаторов, но они не формируют юридический статус организации. Для вводной части документа эта карточка слишком мелкая и техническая.',
+                'trap-5__pool': 'Привилегии при закупке книг важны для комплектаторов, но они не формируют юридический статус организации. Для вводной части документа эта карточка слишком мелкая и техническая.',
+
+                'trap-6__trash': 'Да, это важнейшая защитная норма закона, но она регулирует исключительно процедуру закрытия организации. В шапку Положения, которая описывает текущую жизнь и миссию библиотеки, её не ставят.',
+                'trap-6__head': 'Пункт о ликвидации и опросах жителей действительно есть в законе. Но в шапке Положения фиксируют правила работы открытого и действующего учреждения, а не порядок его возможного закрытия.',
+                'trap-6__pool': 'Пункт о ликвидации и опросах жителей действительно есть в законе. Но в шапке Положения фиксируют правила работы открытого и действующего учреждения, а не порядок его возможного закрытия.',
+            };
+
+            // Получить элемент карточки по id
+            function getCard(id) {
+                return container.querySelector(`.card[data-id="${id}"]`);
+            }
+
+            // Запись истории
+            function pushHistory(cardId, fromZone) {
+                if (!isUndoing) {
+                    history.push({ cardId, fromZone });
+                }
+            }
+
+            // Перемещение в шапку
+            function placeInHead(card) {
+                const id = card.dataset.id;
+                const fromZone = placement.get(id);
+                pushHistory(id, fromZone);
+                if (card.parentNode) card.parentNode.removeChild(card);
+                headContent.appendChild(card);
+                placement.set(id, 'head');
+                headZone.classList.remove('drag-over');
+                closeAllModals();
+                checkCard(card, 'head');
+                return true;
+            }
+
+            // Перемещение в корзину
+            function placeInTrash(card) {
+                const id = card.dataset.id;
+                const fromZone = placement.get(id);
+                pushHistory(id, fromZone);
+                if (card.parentNode) card.parentNode.removeChild(card);
+                trashContent.appendChild(card);
+                placement.set(id, 'trash');
+                trashZone.classList.remove('drag-over');
+                closeAllModals();
+                checkCard(card, 'trash');
+                return true;
+            }
+
+            // Перемещение обратно в пул
+            function placeInPool(card) {
+                const id = card.dataset.id;
+                const fromZone = placement.get(id);
+                pushHistory(id, fromZone);
+                if (card.parentNode) card.parentNode.removeChild(card);
+                poolContainer.appendChild(card);
+                placement.set(id, 'pool');
+                poolZone.classList.remove('drag-over');
+                closeAllModals();
+                checkCard(card, 'pool');
+                return true;
+            }
+
+            // Отмена последнего действия
+            function undoLast() {
+                if (history.length === 0) return;
+                const last = history.pop();
+                const card = getCard(last.cardId);
+                if (!card) return;
+
+                isUndoing = true;
+
+                if (card.parentNode) card.parentNode.removeChild(card);
+
+                const prevZone = last.fromZone;
+                if (prevZone === 'head') {
+                    headContent.appendChild(card);
+                    placement.set(last.cardId, 'head');
+                } else if (prevZone === 'trash') {
+                    trashContent.appendChild(card);
+                    placement.set(last.cardId, 'trash');
+                } else {
+                    poolContainer.appendChild(card);
+                    placement.set(last.cardId, 'pool');
+                }
+
+                isUndoing = false;
+
+                closeAllModals();
+                if (card) {
+                    card.style.borderColor = '';
+                    card.style.background = '';
+                }
+                removeCompletedMessage();
+            }
+
+            // Проверка, правильно ли карточка стоит
+            function isCorrectPlace(id, zone) {
+                const type = getCard(id).dataset.type;
+                if (type === 'correct') return zone === 'head';
+                if (type === 'trap') return zone === 'trash';
+                return false;
+            }
+
+            // Все ли карточки на своих местах
+            function allPlacedCorrectly() {
+                const correctIds = ['correct-1','correct-2','correct-3','correct-4','correct-5'];
+                const trapIds = ['trap-1','trap-2','trap-3','trap-4','trap-5','trap-6'];
+                return correctIds.every(id => placement.get(id) === 'head') &&
+                       trapIds.every(id => placement.get(id) === 'trash');
+            }
+
+            // Проверка одной карточки и показ модалки
+            function checkCard(card, newZone) {
+                const id = card.dataset.id;
+                const key = `${id}__${newZone}`;
+                const text = feedback[key];
+                if (!text) return;
+
+                // Подсветка, если не на своём месте
+                if (!isCorrectPlace(id, newZone)) {
+                    card.style.borderColor = '#dc2626';
+                    card.style.background = '#fff5f5';
+                    setTimeout(() => { card.style.borderColor = ''; card.style.background = ''; }, 2000);
+                }
+
+                if (isCorrectPlace(id, newZone)) {
+                    if (allPlacedCorrectly()) {
+                        showCompletedMessage();
+                        document.querySelectorAll('.card').forEach(c => { c.style.borderColor = ''; c.style.background = ''; });
+                    } else {
+                        successDetails.innerHTML = `<p>${text}</p>`;
+                        modalSuccess.classList.add('show');
+                    }
+                } else {
+                    errorDetails.innerHTML = `<p>${text}</p>`;
+                    modalError.classList.add('show');
+                }
+            }
+
+            // Инициализация при загрузке
+            initPool();
+            removeCompletedMessage();
+
+            // DnD Desktop
+            document.addEventListener('dragstart', e => {
+                const card = e.target.closest('.card');
+                if (!card || !card.draggable) { e.preventDefault(); return; }
+                e.dataTransfer.setData('text/plain', card.dataset.id);
+                e.dataTransfer.effectAllowed = 'move';
+                card.classList.add('dragging');
+                setTimeout(() => card.style.opacity = '0.4', 0);
+            });
+            document.addEventListener('dragend', e => {
+                const card = e.target.closest('.card');
+                if (card) { card.classList.remove('dragging'); card.style.opacity = ''; }
+                document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+            });
+            document.addEventListener('dragover', e => {
+                const target = e.target.closest('.head-zone, .trash-zone, .pool');
+                if (!target) return;
+                document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+                if (target.closest('.head-zone')) { headZone.classList.add('drag-over'); e.preventDefault(); }
+                else if (target.closest('.trash-zone')) { trashZone.classList.add('drag-over'); e.preventDefault(); }
+                else if (target.closest('.pool')) { poolZone.classList.add('drag-over'); e.preventDefault(); }
+            });
+            document.addEventListener('drop', e => {
+                e.preventDefault();
+                document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+                const id = e.dataTransfer.getData('text/plain');
+                if (!id) return;
+                const card = getCard(id);
+                if (!card) return;
+                card.style.opacity = ''; card.classList.remove('dragging');
+                const headTarget = e.target.closest('.head-zone');
+                const trashTarget = e.target.closest('.trash-zone');
+                const poolTarget = e.target.closest('.pool');
+                if (headTarget) {
+                    placeInHead(card);
+                } else if (trashTarget) {
+                    placeInTrash(card);
+                } else if (poolTarget) {
+                    placeInPool(card);
+                } else {
+                    const loc = placement.get(id);
+                    if (loc === 'head') headContent.appendChild(card);
+                    else if (loc === 'trash') trashContent.appendChild(card);
+                    else poolContainer.appendChild(card);
+                }
+                e.dataTransfer.clearData();
+            });
+
+            // Touch support
+            let touchData = null;
+            function createGhost(card, x, y) {
+                const g = card.cloneNode(true);
+                g.style.cssText = 'position:fixed; pointer-events:none; z-index:9999; opacity:0.9; max-width:260px; background:#e6f2ff; border:2px solid #4a90e2; border-radius:4px; padding:4px 6px; font-size:0.75rem; line-height:1.3; color:#0f172a; transform:scale(1.02);';
+                g.style.width = card.offsetWidth + 'px';
+                document.body.appendChild(g);
+                const r = card.getBoundingClientRect();
+                const offX = x - r.left, offY = y - r.top;
+                g.style.left = (x - offX) + 'px';
+                g.style.top = (y - offY) + 'px';
+                return { g, offX, offY };
+            }
+            function moveGhost(g, offX, offY, x, y) { g.style.left = (x - offX) + 'px'; g.style.top = (y - offY) + 'px'; }
+            function getTarget(x, y) {
+                const g = touchData?.g;
+                if (g) g.style.display = 'none';
+                const el = document.elementFromPoint(x, y);
+                if (g) g.style.display = '';
+                const head = el?.closest('.head-zone');
+                const trash = el?.closest('.trash-zone');
+                const pool = el?.closest('.pool');
+                if (head) return { type: 'head', el: head };
+                if (trash) return { type: 'trash', el: trash };
+                if (pool) return { type: 'pool', el: pool };
+                return null;
+            }
+
+            container.addEventListener('touchstart', e => {
+                const card = e.target.closest('.card');
+                if (!card || !card.draggable) return;
+                const t = e.changedTouches[0];
+                const { g, offX, offY } = createGhost(card, t.clientX, t.clientY);
+                card.classList.add('dragging'); card.style.opacity = '0.3';
+                touchData = { card, g, offX, offY };
+                e.preventDefault();
+            }, { passive: false });
+            container.addEventListener('touchmove', e => {
+                if (!touchData) return;
+                const t = e.changedTouches[0];
+                moveGhost(touchData.g, touchData.offX, touchData.offY, t.clientX, t.clientY);
+                document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+                const target = getTarget(t.clientX, t.clientY);
+                if (target) {
+                    if (target.type === 'head') headZone.classList.add('drag-over');
+                    else if (target.type === 'trash') trashZone.classList.add('drag-over');
+                    else if (target.type === 'pool') poolZone.classList.add('drag-over');
+                }
+                e.preventDefault();
+            }, { passive: false });
+            container.addEventListener('touchend', e => {
+                if (!touchData) return;
+                const t = e.changedTouches[0];
+                if (touchData.g.parentNode) touchData.g.parentNode.removeChild(touchData.g);
+                const card = touchData.card;
+                card.classList.remove('dragging'); card.style.opacity = '';
+                const target = getTarget(t.clientX, t.clientY);
+                if (target) {
+                    if (target.type === 'head') placeInHead(card);
+                    else if (target.type === 'trash') placeInTrash(card);
+                    else if (target.type === 'pool') placeInPool(card);
+                    else {
+                        const loc = placement.get(card.dataset.id);
+                        if (loc === 'head') headContent.appendChild(card);
+                        else if (loc === 'trash') trashContent.appendChild(card);
+                        else poolContainer.appendChild(card);
+                    }
+                } else {
+                    const loc = placement.get(card.dataset.id);
+                    if (loc === 'head') headContent.appendChild(card);
+                    else if (loc === 'trash') trashContent.appendChild(card);
+                    else poolContainer.appendChild(card);
+                }
+                document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+                touchData = null;
+                e.preventDefault();
+            }, { passive: false });
+            container.addEventListener('touchcancel', e => {
+                if (touchData) {
+                    if (touchData.g.parentNode) touchData.g.parentNode.removeChild(touchData.g);
+                    const card = touchData.card;
+                    card.classList.remove('dragging'); card.style.opacity = '';
+                    const loc = placement.get(card.dataset.id);
+                    if (loc === 'head') headContent.appendChild(card);
+                    else if (loc === 'trash') trashContent.appendChild(card);
+                    else poolContainer.appendChild(card);
+                    document.querySelectorAll('[data-zone]').forEach(z => z.classList.remove('drag-over'));
+                    touchData = null;
+                }
+            }, { passive: false });
+
+            document.getElementById('btnResetUndo').addEventListener('click', function() {
+                undoLast();
+            });
+
+            document.getElementById('resetAllBtn').addEventListener('click', function() {
+                resetAll();
+                closeAllModals();
+            });
+
+        })();
+    </script>
+</body>
+</html>
