@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тест: сопоставление с профстандартом</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: #f5f7fa; color: #1a1a1a; line-height: 1.5; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; padding: 30px 35px; box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+    .step-content { min-height: 300px; }
+    .step { display: none; }
+    .step.active-step { display: block; }
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+    .btn { background: #1a4b6d; color: white; border: none; padding: 10px 28px; font-size: 16px; font-weight: 500; border-radius: 40px; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: #0f3651; }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+    .btn-outline { background: transparent; color: #1a4b6d; border: 2px solid #1a4b6d; }
+    .btn-outline:hover { background: #e6f0fa; }
+    .option-group { margin: 8px 0 12px 0; }
+    .option-group label { display: block; margin: 5px 0; font-size: 15px; }
+    input[type="radio"], input[type="checkbox"] { margin-right: 8px; transform: scale(1.1); }
+    .inline-field { display: inline-block; margin: 8px 16px 8px 0; }
+    .inline-field input { width: 70px; padding: 6px 8px; border: 1px solid #bcc8d6; border-radius: 6px; font-size: 14px; }
+    .extra-field { margin-top: 12px; padding: 12px 16px; background: #f8faff; border-radius: 12px; border-left: 3px solid #2b6f9c; display: none; }
+    .extra-field label { display: block; margin: 6px 0; }
+    .extra-field input[type="text"] { width: 100%; max-width: 400px; padding: 8px 10px; border: 1px solid #bcc8d6; border-radius: 6px; font-size: 14px; margin-top: 4px; }
+    .result-block { background: #f0f5fa; border-radius: 16px; padding: 20px 24px; margin: 18px 0; border-left: 4px solid #2b6f9c; }
+    .result-block h3 { font-size: 18px; margin-bottom: 8px; color: #0a2540; }
+    .result-block p { margin: 4px 0; }
+    .footnote { font-size: 13px; color: #666; margin-top: 20px; border-top: 1px solid #dce3ec; padding-top: 14px; }
+    .hidden { display: none; }
+    .verdict { background: #e8f5e9; border-left-color: #2e7d32; }
+    .warning { background: #fff3e0; border-left-color: #e65100; }
+    .error { background: #fbe9e7; border-left-color: #c62828; }
+    #results { margin-top: 0; }
+    .restart-btn { margin-top: 20px; }
+    .splash { text-align: center; padding: 40px 20px; }
+    .splash h1 { font-size: 52px; color: #c62828; font-weight: 800; margin-bottom: 10px; letter-spacing: 2px; }
+    .splash h2 { font-size: 28px; color: #1a4b6d; font-weight: 600; margin-bottom: 30px; }
+    .splash img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .splash .btn-start { background: #2e7d32; color: white; border: none; padding: 16px 48px; font-size: 22px; font-weight: 600; border-radius: 60px; cursor: pointer; transition: background 0.2s; }
+    .splash .btn-start:hover { background: #1b5e20; }
+    @media (max-width: 640px) { .container { padding: 18px; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="splashScreen" class="splash">
+    <h1>ТЕСТ</h1>
+    <h2>Соответствуете ли вы профстандарту?</h2>
+    <img src="https://www.cultmanager.ru/images/Vibecoding/image---2026-09-14T184948.150.jpeg" alt="Библиотека" onerror="this.style.display='none'">
+    <br>
+    <button class="btn-start" id="startBtn">Пройти</button>
+  </div>
+
+  <div id="stepsBlock" class="hidden">
+    <div class="step-content">
+      <!-- Шаг 1 -->
+      <div class="step active-step" id="step1">
+        <h2>1. Должность</h2>
+        <p>Как называется ваша должность в кадровых документах? Выберите один вариант.</p>
+        <div id="duty-group" class="option-group">
+          <div><strong>Обслуживание пользователей</strong></div>
+          <label><input type="radio" name="duty" value="A_librarian"> Библиотекарь</label>
+          <label><input type="radio" name="duty" value="A_leading"> Ведущий библиотекарь</label>
+          <label><input type="radio" name="duty" value="A_chief"> Главный библиотекарь</label>
+          <div style="margin-top:10px"><strong>Формирование, учёт и обработка фонда</strong></div>
+          <label><input type="radio" name="duty" value="B_komplekt"> Библиотекарь-комплектатор</label>
+          <label><input type="radio" name="duty" value="B_expert"> Эксперт по комплектованию библиотечного фонда</label>
+          <div style="margin-top:10px"><strong>Организация и сохранение фонда</strong></div>
+          <label><input type="radio" name="duty" value="C_hranitel"> Хранитель библиотечного фонда</label>
+          <label><input type="radio" name="duty" value="C_konserv"> Специалист по консервации библиотечного фонда</label>
+          <label><input type="radio" name="duty" value="C_redkie"> Специалист по работе с редкими книгами</label>
+          <label><input type="radio" name="duty" value="C_glredkie"> Главный специалист по работе с редкими книгами</label>
+          <label><input type="radio" name="duty" value="C_micro"> Специалист по микрокопированию и оцифровке документов</label>
+          <div style="margin-top:10px"><strong>Каталогизация</strong></div>
+          <label><input type="radio" name="duty" value="D_katalogiz"> Библиотекарь-каталогизатор</label>
+          <label><input type="radio" name="duty" value="D_vedkatalog"> Ведущий библиотекарь-каталогизатор</label>
+          <label><input type="radio" name="duty" value="D_glavkatalog"> Главный библиотекарь-каталогизатор</label>
+          <div style="margin-top:10px"><strong>Библиографическая и информационно-аналитическая деятельность</strong></div>
+          <label><input type="radio" name="duty" value="E_bibliograf"> Библиограф</label>
+          <label><input type="radio" name="duty" value="E_vedbibliograf"> Ведущий библиограф</label>
+          <label><input type="radio" name="duty" value="E_glbibliograf"> Главный библиограф</label>
+          <label><input type="radio" name="duty" value="E_digital"> Библиограф — эксперт по цифровым ресурсам</label>
+          <label><input type="radio" name="duty" value="E_kraeved"> Специалист по библиотечно-информационному краеведению</label>
+          <label><input type="radio" name="duty" value="E_glkraeved"> Главный специалист по библиотечно-информационному краеведению</label>
+          <div style="margin-top:10px"><strong>Исследовательская, методическая и проектная деятельность</strong></div>
+          <label><input type="radio" name="duty" value="F_metodist"> Методист</label>
+          <label><input type="radio" name="duty" value="F_vedmetod"> Ведущий методист</label>
+          <label><input type="radio" name="duty" value="F_glmetod"> Главный методист</label>
+          <label><input type="radio" name="duty" value="F_project"> Специалист по проектной деятельности</label>
+          <label><input type="radio" name="duty" value="F_nauch"> Научный сотрудник библиотеки</label>
+          <label><input type="radio" name="duty" value="F_vednauch"> Ведущий научный сотрудник библиотеки</label>
+          <label><input type="radio" name="duty" value="F_glnauch"> Главный научный сотрудник библиотеки</label>
+          <label><input type="radio" name="duty" value="F_uchensek"> Учёный секретарь библиотеки</label>
+          <div style="margin-top:10px"><strong>Организация работы структурного подразделения</strong></div>
+          <label><input type="radio" name="duty" value="G_zavsekt"> Заведующий сектором библиотеки</label>
+          <label><input type="radio" name="duty" value="G_zavotd"> Заведующий отделом или центром библиотеки</label>
+          <label><input type="radio" name="duty" value="G_rukovod"> Руководитель отделения, департамента, комплекса, управления или центра библиотеки</label>
+        </div>
+      </div>
+
+      <!-- Шаг 2 -->
+      <div class="step" id="step2">
+        <h2>2. Образование</h2>
+        <p><strong>Вопрос 2.1. Основное профессиональное образование</strong> Какие документы об образовании у вас есть сейчас? Можно выбрать несколько.</p>
+        <div class="option-group" id="edu-group">
+          <label><input type="checkbox" class="edu" value="school"> Аттестат о школьном образовании</label>
+          <label><input type="checkbox" class="edu" value="spz"> Диплом о среднем профессиональном образовании — программа подготовки специалистов среднего звена</label>
+          <label><input type="checkbox" class="edu" value="spo_other"> Другой диплом о среднем профессиональном образовании</label>
+          <label><input type="checkbox" class="edu" value="bachelor"> Диплом бакалавра</label>
+          <label><input type="checkbox" class="edu" value="master"> Диплом магистра</label>
+          <label><input type="checkbox" class="edu" value="specialist"> Диплом специалиста</label>
+          <label><input type="checkbox" class="edu" value="higher_other"> Другой документ о высшем образовании</label>
+        </div>
+        <p><strong>Вопрос 2.2. Профиль образования</strong> Есть ли среди ваших дипломов профессиональное образование по профилю библиотечно-информационной деятельности?</p>
+        <div class="option-group">
+          <label><input type="radio" name="profile" value="yes"> Да</label>
+          <label><input type="radio" name="profile" value="no"> Нет</label>
+        </div>
+        <p><strong>Вопрос 2.3. Дополнительное профессиональное образование</strong> Есть ли у вас дополнительное профессиональное образование по профилю библиотечно-информационной деятельности?</p>
+        <div class="option-group">
+          <label><input type="radio" name="dpo" value="pk"> Да, повышение квалификации</label>
+          <label><input type="radio" name="dpo" value="pp"> Да, профессиональная переподготовка</label>
+          <label><input type="radio" name="dpo" value="dpo_unknown"> Да, но я не знаю вид программы</label>
+          <label><input type="radio" name="dpo" value="dpo_no"> Нет</label>
+        </div>
+        <div id="extra-c-question" class="extra-field">
+          <p><strong>Дополнительный вопрос для специалистов по консервации, редким книгам, микрокопированию и оцифровке:</strong> Есть ли у вас профильная программа дополнительного профессионального образования по выбранному направлению работы?</p>
+          <label><input type="radio" name="c_dpo_profile" value="yes"> Да</label>
+          <label><input type="radio" name="c_dpo_profile" value="no"> Нет</label>
+        </div>
+      </div>
+
+      <!-- Шаг 3 -->
+      <div class="step" id="step3">
+        <h2>3. Опыт работы</h2>
+        <p><strong>Вопрос 3.1. Стаж по профилю</strong> Каков ваш общий стаж работы по профилю библиотечно-информационной деятельности?</p>
+        <div class="inline-field"><label>Лет: <input type="number" id="exp-years" min="0" value="0"></label></div>
+        <div class="inline-field"><label>Месяцев: <input type="number" id="exp-months" min="0" max="11" value="0"></label></div>
+
+        <p style="margin-top:20px"><strong>Вопрос 3.2. Работа в конкретной должности</strong> Работали ли вы ранее в одной из следующих должностей? Выберите все подходящие и укажите продолжительность (если помните).</p>
+        <div class="option-group" id="prev-duty-group">
+          <label><input type="checkbox" class="prev-duty" data-id="prev_ved_bib"> Ведущий библиотекарь — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_ved_katalog"> Ведущий библиотекарь-каталогизатор — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_ved_bibliograf"> Ведущий библиограф — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_ved_metod"> Ведущий методист — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_nauch"> Научный сотрудник библиотеки — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_vednauch"> Ведущий научный сотрудник библиотеки — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_glnauch"> Главный научный сотрудник библиотеки — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_ved_gl_spec"> Ведущий или главный специалист библиотеки — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_zavsekt"> Заведующий сектором библиотеки — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_zavotd"> Заведующий отделом библиотеки — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" data-id="prev_rukovod"> Другая руководящая должность в библиотеке — <input type="number" class="prev-years" style="width:60px" placeholder="лет" min="0"> <input type="number" class="prev-months" style="width:60px" placeholder="мес" min="0"></label>
+          <label><input type="checkbox" class="prev-duty" value="prev_none"> Не работал(а) в перечисленных должностях</label>
+        </div>
+
+        <p style="margin-top:20px"><strong>Вопрос 3.3. Учёная степень</strong></p>
+        <div class="option-group">
+          <label><input type="radio" name="degree" value="yes"> Да</label>
+          <label><input type="radio" name="degree" value="no"> Нет</label>
+        </div>
+      </div>
+
+      <!-- Шаг 4 -->
+      <div class="step" id="step4">
+        <h2>4. Ваши рабочие задачи</h2>
+        <p>Какие задачи входят в вашу фактическую работу? Можно выбрать несколько.</p>
+        <div class="option-group" id="tasks-group">
+          <label><input type="checkbox" class="task" value="A_обслуживание"> Обслуживание пользователей: общение с читателями, выдача документов, мероприятия, ведение сайта или соцсетей.</label>
+          <label><input type="checkbox" class="task" value="B_формирование"> Формирование и обработка фонда: комплектование, учёт и обработка поступивших документов.</label>
+          <label><input type="checkbox" class="task" value="C_сохранение"> Сохранение фонда: хранение, безопасность, работа с редкими книгами, микрокопирование или оцифровка.</label>
+          <label><input type="checkbox" class="task" value="D_каталогизация"> Каталогизация: обработка документов, составление записей, ведение каталогов.</label>
+          <label><input type="checkbox" class="task" value="E_библиограф"> Библиографическая и информационно-аналитическая деятельность: справки, информобслуживание, создание продуктов.</label>
+          <label><input type="checkbox" class="task" value="F_исслед"> Исследовательская, методическая и проектная деятельность.</label>
+          <label><input type="checkbox" class="task" value="G_организация"> Организация работы подразделения: планирование, руководство, учёт, контроль, отчётность.</label>
+        </div>
+      </div>
+
+      <!-- Шаг 5 -->
+      <div class="step" id="step5">
+        <h2>5. Повышение квалификации</h2>
+        <p>Проходили ли вы повышение квалификации по профилю деятельности за последние три года?</p>
+        <div class="option-group">
+          <label><input type="radio" name="pk_last3" value="yes"> Да</label>
+          <label><input type="radio" name="pk_last3" value="no"> Нет</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-outline" id="prevBtn" disabled>Назад</button>
+      <button class="btn" id="nextBtn">Далее</button>
+    </div>
+  </div>
+
+  <div id="results" class="hidden">
+    <h2 style="margin-bottom:12px">Результаты теста</h2>
+    <div id="result-summary" class="result-block"></div>
+    <button class="btn restart-btn" id="restartBtn">Пройти заново</button>
+    <div class="footnote">Результат основан на ваших ответах и тексте профессионального стандарта. Он не является кадровым или юридическим заключением. Для должности «Руководитель отделения/департамента/комплекса» требования уточняйте по полному тексту приказа № 527н.</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const splashScreen = document.getElementById('splashScreen');
+  const stepsBlock = document.getElementById('stepsBlock');
+  const resultsDiv = document.getElementById('results');
+  const resultSummary = document.getElementById('result-summary');
+  const restartBtn = document.getElementById('restartBtn');
+  const startBtn = document.getElementById('startBtn');
+
+  startBtn.addEventListener('click', function() {
+    splashScreen.classList.add('hidden');
+    stepsBlock.classList.remove('hidden');
+  });
+
+  let currentStep = 1;
+  const totalSteps = 5;
+  const stepElements = document.querySelectorAll('.step');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function showStep(step) {
+    stepElements.forEach((el, idx) => el.classList.toggle('active-step', idx === step - 1));
+    prevBtn.disabled = step === 1;
+    nextBtn.textContent = step === totalSteps ? 'Получить результат' : 'Далее';
+  }
+
+  function goNext() {
+    if (currentStep === totalSteps) { calculate(); return; }
+    currentStep++; showStep(currentStep);
+  }
+
+  function goPrev() {
+    if (currentStep > 1) { currentStep--; showStep(currentStep); }
+  }
+
+  prevBtn.addEventListener('click', goPrev);
+  nextBtn.addEventListener('click', goNext);
+  restartBtn.addEventListener('click', () => location.reload());
+
+  const dutyRadios = document.querySelectorAll('input[name="duty"]');
+  const cExtra = document.getElementById('extra-c-question');
+  function toggleCExtra() {
+    let val = null;
+    for (let r of dutyRadios) if (r.checked) { val = r.value; break; }
+    cExtra.style.display = ['C_konserv','C_redkie','C_glredkie','C_micro'].includes(val) ? 'block' : 'none';
+  }
+  dutyRadios.forEach(r => r.addEventListener('change', toggleCExtra));
+  toggleCExtra();
+
+  document.querySelectorAll('.prev-duty').forEach(cb => {
+    cb.addEventListener('change', function() {
+      if (this.value === 'prev_none' && this.checked) {
+        document.querySelectorAll('.prev-duty:not([value="prev_none"])').forEach(c => { c.checked = false; });
+      } else if (this.value !== 'prev_none' && this.checked) {
+        const prevNone = document.querySelector('.prev-duty[value="prev_none"]');
+        if (prevNone) prevNone.checked = false;
+      }
+    });
+  });
+
+  function getSelectedDuty() {
+    for (let r of dutyRadios) if (r.checked) return r.value;
+    return null;
+  }
+  function getOTF(dutyVal) {
+    const map = {
+      'A_librarian':'A','A_leading':'A','A_chief':'A',
+      'B_komplekt':'B','B_expert':'B',
+      'C_hranitel':'C','C_konserv':'C','C_redkie':'C','C_glredkie':'C','C_micro':'C',
+      'D_katalogiz':'D','D_vedkatalog':'D','D_glavkatalog':'D',
+      'E_bibliograf':'E','E_vedbibliograf':'E','E_glbibliograf':'E','E_digital':'E','E_kraeved':'E','E_glkraeved':'E',
+      'F_metodist':'F','F_vedmetod':'F','F_glmetod':'F','F_project':'F','F_nauch':'F','F_vednauch':'F','F_glnauch':'F','F_uchensek':'F',
+      'G_zavsekt':'G','G_zavotd':'G','G_rukovod':'G'
+    };
+    return map[dutyVal] || null;
+  }
+  function getDutyTitle(dutyVal) {
+    const labels = {
+      'A_librarian':'Библиотекарь','A_leading':'Ведущий библиотекарь','A_chief':'Главный библиотекарь',
+      'B_komplekt':'Библиотекарь-комплектатор','B_expert':'Эксперт по комплектованию библиотечного фонда',
+      'C_hranitel':'Хранитель фонда','C_konserv':'Специалист по консервации','C_redkie':'Специалист по редким книгам','C_glredkie':'Главный специалист по редким книгам','C_micro':'Специалист по микрокопированию и оцифровке',
+      'D_katalogiz':'Библиотекарь-каталогизатор','D_vedkatalog':'Ведущий библиотекарь-каталогизатор','D_glavkatalog':'Главный библиотекарь-каталогизатор',
+      'E_bibliograf':'Библиограф','E_vedbibliograf':'Ведущий библиограф','E_glbibliograf':'Главный библиограф','E_digital':'Библиограф — эксперт по цифровым ресурсам','E_kraeved':'Специалист по краеведению','E_glkraeved':'Главный специалист по краеведению',
+      'F_metodist':'Методист','F_vedmetod':'Ведущий методист','F_glmetod':'Главный методист','F_project':'Специалист по проектной деятельности','F_nauch':'Научный сотрудник','F_vednauch':'Ведущий научный сотрудник','F_glnauch':'Главный научный сотрудник','F_uchensek':'Учёный секретарь',
+      'G_zavsekt':'Заведующий сектором','G_zavotd':'Заведующий отделом','G_rukovod':'Руководитель отделения/департамента'
+    };
+    return labels[dutyVal] || 'Должность не из списка';
+  }
+
+  function eduValues() {
+    return Array.from(document.querySelectorAll('.edu:checked')).map(cb => cb.value);
+  }
+  function hasHigher() {
+    return eduValues().some(v => ['bachelor','master','specialist','higher_other'].includes(v));
+  }
+  function hasMasterOrSpecialist() {
+    return eduValues().some(v => ['master','specialist','higher_other'].includes(v));
+  }
+
+  function checkEducation(otf) {
+    const ev = eduValues();
+    if (ev.length === 0) return { verdict: 'не указано', explanation: 'Вы не отметили ни одного документа об образовании. Вернитесь на шаг 2.' };
+
+    let level = 'school';
+    if (ev.includes('master') || ev.includes('specialist') || ev.includes('higher_other')) level = 'master';
+    else if (ev.includes('bachelor')) level = 'bachelor';
+    else if (ev.includes('spz')) level = 'spz';
+    else if (ev.includes('spo_other')) level = 'spo_other';
+
+    const profileRadio = document.querySelector('input[name="profile"]:checked');
+    const profileYes = profileRadio?.value === 'yes';
+    const profileNo = profileRadio?.value === 'no';
+    const profileNotSet = !profileRadio;
+
+    const dpoRadio = document.querySelector('input[name="dpo"]:checked');
+    const dpoVal = dpoRadio?.value;
+    const dpoNotSet = !dpoRadio;
+    const hasDPO = dpoVal && dpoVal !== 'dpo_no';
+
+    let cDpoProfileYes = false;
+    if (otf === 'C') {
+      const cDpo = document.querySelector('input[name="c_dpo_profile"]:checked');
+      if (cDpo && cDpo.value === 'yes') cDpoProfileYes = true;
+    }
+    const effectiveDPO = hasDPO || cDpoProfileYes;
+
+    if (!otf) return { verdict: 'не указано', explanation: 'Не удалось определить обобщённую трудовую функцию.' };
+    if (level === 'school') return { verdict: 'не указано', explanation: 'Вы не отметили профессиональное образование (СПО или высшее). Вернитесь на шаг 2.' };
+
+    if (profileNotSet && (level === 'bachelor' || level === 'master')) {
+      return { verdict: 'не указано', explanation: 'Вы не указали, является ли ваше образование профильным. Вернитесь на шаг 2.' };
+    }
+
+    if (dpoNotSet && profileNo && (level === 'bachelor' || level === 'master' || level === 'spz' || level === 'spo_other')) {
+      return { verdict: 'не указано', explanation: 'Вы не ответили на вопрос 2.3 о дополнительном профессиональном образовании. Вернитесь на шаг 2.' };
+    }
+
+    if (otf === 'A' || otf === 'B') {
+      if (otf === 'B' && (level === 'spz' || level === 'spo_other') && profileNo) {
+        return { verdict: 'не соответствует', explanation: 'Для ОТФ «Формирование, учёт и обработка фонда» непрофильное СПО не предусмотрено — требуется профильное СПО или высшее образование.' };
+      }
+      if (level === 'spz') {
+        if (profileNotSet) return { verdict: 'не указано', explanation: 'Укажите, является ли ваше СПО профильным (библиотечным).' };
+        if (profileYes) return { verdict: 'соответствует', explanation: 'СПО по профилю — подходит.' };
+        if (profileNo && effectiveDPO) return { verdict: 'соответствует', explanation: 'Непрофильное СПО + ДПО по профилю — подходит.' };
+        if (profileNo && !effectiveDPO) return { verdict: 'не соответствует', explanation: 'Непрофильное СПО без ДПО — не соответствует.' };
+        return { verdict: 'не указано', explanation: 'Укажите профиль СПО на шаге 2.' };
+      }
+      if (level === 'spo_other') {
+        if (otf === 'B') {
+          return { verdict: 'не соответствует', explanation: 'Для ОТФ «Формирование, учёт и обработка фонда» непрофильное СПО не предусмотрено.' };
+        }
+        return effectiveDPO
+          ? { verdict: 'соответствует', explanation: 'Непрофильное СПО + ДПО по профилю — подходит.' }
+          : { verdict: 'не соответствует', explanation: 'Непрофильное СПО без ДПО — не соответствует требованиям.' };
+      }
+      if (level === 'bachelor' || level === 'master') {
+        if (profileYes) return { verdict: 'соответствует', explanation: 'Высшее образование по профилю — подходит.' };
+        if (profileNo && effectiveDPO) return { verdict: 'соответствует', explanation: 'Непрофильное высшее образование + ДПО — подходит.' };
+        if (profileNo && !effectiveDPO) return { verdict: 'не соответствует', explanation: 'Непрофильное высшее образование без ДПО — не соответствует.' };
+        return { verdict: 'не указано', explanation: 'Укажите профиль образования на шаге 2.' };
+      }
+    }
+
+    if (otf === 'C' || otf === 'D' || otf === 'E' || otf === 'F' || otf === 'G') {
+      if (level === 'spz' || level === 'spo_other') {
+        return { verdict: 'не соответствует', explanation: 'СПО не указано как допустимый вариант для данной ОТФ. Требуется высшее образование.' };
+      }
+      if (level === 'bachelor' || level === 'master') {
+        if (otf === 'G' && level === 'master' && !profileYes) {
+          if (profileNotSet) return { verdict: 'не указано', explanation: 'Укажите, является ли ваша магистратура профильной.' };
+          return { verdict: 'не соответствует', explanation: 'Для руководителей магистратура (или специалитет) должна быть профильной.' };
+        }
+        if (profileYes) return { verdict: 'соответствует', explanation: 'Высшее образование по профилю — подходит.' };
+        if (profileNo && effectiveDPO) return { verdict: 'соответствует', explanation: 'Непрофильное высшее образование + ДПО — подходит.' };
+        if (profileNo && !effectiveDPO) return { verdict: 'не соответствует', explanation: 'Непрофильное высшее образование без ДПО — не соответствует.' };
+        return { verdict: 'не указано', explanation: 'Укажите профиль образования на шаге 2.' };
+      }
+    }
+    return { verdict: 'не указано', explanation: 'Проверьте правильность заполнения шага 2.' };
+  }
+
+  function checkExperience(otf, dutyVal) {
+    if (!otf) return { verdict: 'не указано', explanation: 'ОТФ не определена.' };
+    const expYears = parseInt(document.getElementById('exp-years').value) || 0;
+    const expMonths = parseInt(document.getElementById('exp-months').value) || 0;
+    const expTotalMonths = expYears * 12 + expMonths;
+
+    const degreeRadio = document.querySelector('input[name="degree"]:checked');
+    const degreeYes = degreeRadio?.value === 'yes';
+    const degreeNotSet = !degreeRadio;
+
+    let prevMonthsMap = {};
+    document.querySelectorAll('.prev-duty:checked').forEach(cb => {
+      if (cb.value === 'prev_none') return;
+      const container = cb.closest('label');
+      const years = parseInt(container.querySelector('.prev-years')?.value) || 0;
+      const months = parseInt(container.querySelector('.prev-months')?.value) || 0;
+      prevMonthsMap[cb.dataset.id] = years * 12 + months;
+    });
+    function getPrevMonths(id) { return prevMonthsMap[id] || 0; }
+
+    if (otf === 'A') {
+      if (dutyVal === 'A_librarian') return { verdict: 'не требуется', explanation: 'Для библиотекаря опыт не указан.' };
+      if (dutyVal === 'A_leading') {
+        if (hasHigher()) {
+          return expTotalMonths >= 12 ? { verdict: 'соответствует', explanation: 'Стаж не менее 1 года (высшее образование).' } : { verdict: 'не соответствует', explanation: 'Стаж менее 1 года (требуется не менее 1 года при высшем образовании).' };
+        } else {
+          return expTotalMonths >= 36 ? { verdict: 'соответствует', explanation: 'Стаж не менее 3 лет (СПО).' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет (требуется не менее 3 лет при СПО).' };
+        }
+      }
+      if (dutyVal === 'A_chief') {
+        const prev = getPrevMonths('prev_ved_bib');
+        return prev >= 36 ? { verdict: 'соответствует', explanation: 'Стаж в должности ведущего библиотекаря не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж в должности ведущего библиотекаря менее 3 лет.' };
+      }
+    }
+
+    if (otf === 'B') {
+      if (dutyVal === 'B_komplekt') return { verdict: 'не требуется', explanation: 'Для библиотекаря-комплектатора опыт не указан.' };
+      if (dutyVal === 'B_expert') {
+        return expTotalMonths >= 36 ? { verdict: 'соответствует', explanation: 'Стаж не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+    }
+
+    if (otf === 'C') {
+      if (['C_hranitel','C_konserv','C_redkie','C_micro'].includes(dutyVal)) return { verdict: 'не требуется', explanation: 'Для данной должности опыт не указан.' };
+      if (dutyVal === 'C_glredkie') {
+        return expTotalMonths >= 36 ? { verdict: 'соответствует', explanation: 'Стаж не менее 3 лет по профилю.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+    }
+
+    if (otf === 'D') {
+      if (dutyVal === 'D_katalogiz') return { verdict: 'не требуется', explanation: 'Для каталогизатора опыт не указан.' };
+      if (dutyVal === 'D_vedkatalog') {
+        return expTotalMonths >= 12 ? { verdict: 'соответствует', explanation: 'Стаж не менее 1 года.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 1 года.' };
+      }
+      if (dutyVal === 'D_glavkatalog') {
+        const prev = getPrevMonths('prev_ved_katalog');
+        return prev >= 36 ? { verdict: 'соответствует', explanation: 'Стаж в должности ведущего каталогизатора не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+    }
+
+    if (otf === 'E') {
+      if (dutyVal === 'E_bibliograf') return { verdict: 'не требуется', explanation: 'Для библиографа опыт не указан.' };
+      if (dutyVal === 'E_vedbibliograf') {
+        if (hasMasterOrSpecialist()) return { verdict: 'соответствует', explanation: 'Магистратура/специалитет — без требований к стажу.' };
+        return expTotalMonths >= 12 ? { verdict: 'соответствует', explanation: 'Стаж не менее 1 года.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 1 года.' };
+      }
+      if (dutyVal === 'E_glbibliograf') {
+        const prev = getPrevMonths('prev_ved_bibliograf');
+        return prev >= 36 ? { verdict: 'соответствует', explanation: 'Стаж в должности ведущего библиографа не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+      if (dutyVal === 'E_digital') {
+        if (hasMasterOrSpecialist()) return { verdict: 'соответствует', explanation: 'Магистратура/специалитет — без требований.' };
+        return expTotalMonths >= 60 ? { verdict: 'соответствует', explanation: 'Стаж не менее 5 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 5 лет.' };
+      }
+      if (dutyVal === 'E_kraeved') return { verdict: 'не требуется', explanation: 'Для специалиста по краеведению опыт не указан.' };
+      if (dutyVal === 'E_glkraeved') {
+        const prev = getPrevMonths('prev_ved_gl_spec');
+        return prev >= 36 ? { verdict: 'соответствует', explanation: 'Стаж в должности ведущего/главного специалиста не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+    }
+
+    if (otf === 'F') {
+      if (dutyVal === 'F_metodist' || dutyVal === 'F_project') return { verdict: 'не требуется', explanation: 'Для данной должности опыт не указан.' };
+      if (dutyVal === 'F_vedmetod') {
+        return expTotalMonths >= 36 ? { verdict: 'соответствует', explanation: 'Стаж не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+      if (dutyVal === 'F_glmetod') {
+        const prev = getPrevMonths('prev_ved_metod');
+        return prev >= 36 ? { verdict: 'соответствует', explanation: 'Стаж в должности ведущего методиста не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+      if (dutyVal === 'F_nauch') {
+        if (hasMasterOrSpecialist()) return { verdict: 'соответствует', explanation: 'Магистратура/специалитет — без требований к стажу.' };
+        return expTotalMonths >= 36 ? { verdict: 'соответствует', explanation: 'Стаж не менее 3 лет.' } : { verdict: 'не соответствует', explanation: 'Стаж менее 3 лет.' };
+      }
+      if (dutyVal === 'F_vednauch') {
+        if (degreeNotSet) return { verdict: 'не указано', explanation: 'Не отмечена учёная степень (шаг 3.3).' };
+        const prev = getPrevMonths('prev_nauch');
+        if (degreeYes && prev >= 12) return { verdict: 'соответствует', explanation: 'Учёная степень и стаж в должности научного сотрудника не менее 1 года.' };
+        if (!degreeYes && prev >= 36) return { verdict: 'соответствует', explanation: 'Стаж в должности научного сотрудника не менее 3 лет.' };
+        return { verdict: 'не соответствует', explanation: 'Не выполнены условия по стажу.' };
+      }
+      if (dutyVal === 'F_glnauch') {
+        if (degreeNotSet) return { verdict: 'не указано', explanation: 'Не отмечена учёная степень (шаг 3.3).' };
+        const prev = getPrevMonths('prev_vednauch');
+        if (degreeYes && prev >= 36) return { verdict: 'соответствует', explanation: 'Учёная степень и стаж в должности ведущего научного сотрудника не менее 3 лет.' };
+        return { verdict: 'не соответствует', explanation: 'Не выполнены условия.' };
+      }
+      if (dutyVal === 'F_uchensek') {
+        if (degreeNotSet) return { verdict: 'не указано', explanation: 'Не отмечена учёная степень (шаг 3.3).' };
+        const posts = ['prev_ved_gl_spec','prev_vednauch','prev_glnauch','prev_zavsekt','prev_zavotd','prev_rukovod'].map(getPrevMonths);
+        const prevVedGl = Math.max(...posts);
+        if (degreeYes && prevVedGl >= 12) return { verdict: 'соответствует', explanation: 'Учёная степень и стаж на руководящих/ведущих должностях не менее 1 года.' };
+        if (!degreeYes && prevVedGl >= 36) return { verdict: 'соответствует', explanation: 'Стаж на руководящих/ведущих должностях не менее 3 лет.' };
+        return { verdict: 'не соответствует', explanation: 'Не выполнены условия по стажу.' };
+      }
+    }
+
+    if (otf === 'G') {
+      if (dutyVal === 'G_zavsekt') {
+        const prevVedGl = getPrevMonths('prev_ved_gl_spec');
+        if (expTotalMonths >= 36 && prevVedGl >= 12) return { verdict: 'соответствует', explanation: 'Стаж по профилю не менее 3 лет и в должности ведущего/главного специалиста не менее 1 года.' };
+        return { verdict: 'не соответствует', explanation: 'Не выполнены условия по стажу.' };
+      }
+      if (dutyVal === 'G_zavotd') {
+        const prevZavSekt = getPrevMonths('prev_zavsekt');
+        const prevVedGl = getPrevMonths('prev_ved_gl_spec');
+        if (prevZavSekt >= 12 || prevVedGl >= 12) return { verdict: 'соответствует', explanation: 'Стаж в должности заведующего сектором или ведущего/главного специалиста не менее 1 года.' };
+        return { verdict: 'не соответствует', explanation: 'Стаж менее 1 года.' };
+      }
+      if (dutyVal === 'G_rukovod') {
+        const prevZavSekt = getPrevMonths('prev_zavsekt');
+        const prevZavOtd = getPrevMonths('prev_zavotd');
+        if (prevZavSekt >= 36) return { verdict: 'соответствует', explanation: 'Стаж в должности заведующего сектором не менее 3 лет.' };
+        if (prevZavOtd >= 12) return { verdict: 'соответствует', explanation: 'Стаж в должности заведующего отделом не менее 1 года.' };
+        return { verdict: 'требуется уточнение', explanation: 'Неоднозначное условие, требуется проверка по полному тексту стандарта.' };
+      }
+    }
+    return { verdict: 'не указано', explanation: 'Проверьте заполнение шага 3.' };
+  }
+
+  function getTasksVerdict(otf, dutyVal) {
+    const checkedTasks = Array.from(document.querySelectorAll('.task:checked')).map(cb => cb.value);
+    if (checkedTasks.length === 0) return { verdict: 'не указано', explanation: 'Вы не отметили ни одной задачи.' };
+    const otfTaskMap = {'A':'A_обслуживание','B':'B_формирование','C':'C_сохранение','D':'D_каталогизация','E':'E_библиограф','F':'F_исслед','G':'G_организация'};
+    const expectedTask = otf ? otfTaskMap[otf] : null;
+    if (expectedTask && !checkedTasks.includes(expectedTask)) {
+      return { verdict: 'не соответствуют', explanation: 'Вы не отметили задачи, соответствующие вашей должности по стандарту. Рекомендуем свериться с должностной инструкцией.' };
+    }
+    return { verdict: 'соответствуют', explanation: 'Ваши рабочие задачи соответствуют направлению деятельности, указанному в стандарте.' };
+  }
+
+  function getPKVerdict() {
+    const pkVal = document.querySelector('input[name="pk_last3"]:checked');
+    if (!pkVal) return { verdict: 'не указано', explanation: 'Не выбран ответ.' };
+    return pkVal.value === 'yes'
+      ? { verdict: 'соответствует рекомендации', explanation: 'Повышение квалификации по профилю пройдено за последние три года.' }
+      : { verdict: 'рекомендуется пройти', explanation: 'Профстандарт рекомендует повышение квалификации не реже одного раза в три года.' };
+  }
+
+  function calculate() {
+    const dutyVal = getSelectedDuty();
+    const otf = getOTF(dutyVal);
+    const dutyTitle = getDutyTitle(dutyVal);
+
+    if (!dutyVal) {
+      resultSummary.innerHTML = '<h3>Должность не выбрана</h3><p>Пожалуйста, вернитесь на первый шаг и выберите должность.</p>';
+      resultSummary.className = 'result-block error';
+      showResultsScreen();
+      return;
+    }
+
+    const edu = checkEducation(otf);
+    const exp = checkExperience(otf, dutyVal);
+    const tasks = getTasksVerdict(otf, dutyVal);
+    const pk = getPKVerdict();
+
+    let overall = '';
+    let allOk = true;
+    let problems = [];
+
+    function addBlock(label, verdict, explanation) {
+      if (verdict === 'соответствует' || verdict === 'не требуется' || verdict === 'соответствует рекомендации') {
+        overall += `<p><strong>${label}:</strong> ✅ ${explanation}</p>`;
+      } else if (verdict === 'не соответствует') {
+        overall += `<p><strong>${label}:</strong> ❌ ${explanation}</p>`;
+        allOk = false;
+        problems.push(label.toLowerCase());
+      } else {
+        const isWarning = verdict === 'рекомендуется пройти' || verdict === 'не указано' || verdict === 'требуется уточнение' || verdict === 'не соответствуют';
+        overall += `<p><strong>${label}:</strong> ${isWarning ? '⚠️' : '❌'} ${explanation}</p>`;
+        if (verdict === 'не соответствуют') {
+          problems.push('рабочие задачи');
+        } else if (!isWarning) {
+          allOk = false;
+          problems.push(label.toLowerCase() + ' (требуется уточнение)');
+        }
+      }
+    }
+
+    addBlock('Образование', edu.verdict, edu.explanation);
+    addBlock('Опыт', exp.verdict, exp.explanation);
+    addBlock('Рабочие задачи', tasks.verdict, tasks.explanation);
+    addBlock('Повышение квалификации', pk.verdict, pk.explanation);
+
+    let finalVerdict = '';
+    let verdictClass = 'verdict';
+    if (problems.length === 0) {
+      finalVerdict = `<p><strong>Общий вывод:</strong> Вы соответствуете требованиям профессионального стандарта для должности «${dutyTitle}».</p>`;
+      verdictClass = 'verdict';
+    } else {
+      finalVerdict = `<p><strong>Общий вывод:</strong> Вы не полностью соответствуете требованиям профессионального стандарта для должности «${dutyTitle}». Обратите внимание на следующие аспекты: ${problems.join(', ')}. Рекомендуется проконсультироваться с кадровой службой.</p>`;
+      verdictClass = allOk ? 'warning' : 'error';
+    }
+
+    resultSummary.innerHTML = `<h3>Результат сопоставления с профстандартом для должности «${dutyTitle}»</h3>${overall}${finalVerdict}`;
+    resultSummary.className = `result-block ${verdictClass}`;
+    showResultsScreen();
+  }
+
+  function showResultsScreen() {
+    stepsBlock.classList.add('hidden');
+    resultsDiv.classList.remove('hidden');
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  showStep(1);
+})();
+</script>
+</body>
+</html>
