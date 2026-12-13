@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сборка должностной инструкции</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 20px;
+      background: #f7f8fa;
+    }
+    h2 { margin-bottom: 20px; }
+    .slot {
+      background: #fff;
+      border: 2px solid #d0d5dd;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .slot.correct {
+      border-color: #12b76a;
+      background: #f0faf5;
+    }
+    .slot.wrong {
+      border-color: #f04438;
+      background: #fef3f2;
+    }
+    .head {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    #statusLine {
+      margin: 16px 0;
+      font-weight: 500;
+      color: #475467;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: #1d4ed8;
+      color: #fff;
+      transition: background 0.2s;
+    }
+    button#resetBtn {
+      background: #6b7280;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* Модальное окно */
+    #modalOverlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    #modalOverlay.active {
+      display: flex;
+    }
+    #modalContent {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    #modalClose {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #6b7280;
+      line-height: 1;
+    }
+    #modalClose:hover {
+      color: #111;
+    }
+    #modalBody {
+      margin-top: 8px;
+    }
+    .modal-slot {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .modal-slot:last-child {
+      border-bottom: none;
+    }
+    .modal-slot .slot-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .modal-slot .slot-verdict {
+      font-weight: 500;
+    }
+    .modal-slot .slot-verdict.right {
+      color: #12b76a;
+    }
+    .modal-slot .slot-verdict.wrong {
+      color: #f04438;
+    }
+    .modal-slot .slot-explanation {
+      color: #374151;
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+    .modal-slot .slot-empty {
+      color: #9ca3af;
+      font-style: italic;
+    }
+    #modalBody .summary {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <h2>Соберите должностную инструкцию главного библиографа</h2>
+  <p style="color: #555; margin-bottom: 20px;">В каждом разделе выберите верную формулировку из предложенных. Затем нажмите кнопку «Проверить сборку», чтобы увидеть итог.</p>
+
+  <div id="slotsContainer"></div>
+
+  <div id="statusLine">Выбрано: 0 из 4</div>
+
+  <div class="actions">
+    <button id="checkBtn">Проверить сборку</button>
+    <button id="resetBtn">Собрать заново</button>
+  </div>
+
+  <!-- Модальное окно -->
+  <div id="modalOverlay">
+    <div id="modalContent">
+      <span id="modalClose">&times;</span>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const GROUPS = [
+        { key: 'edu', label: 'Слот 1. Требования к образованию' },
+        { key: 'exp', label: 'Слот 2. Требования к стажу работы' },
+        { key: 'tasks', label: 'Слот 3. Должностные обязанности' },
+        { key: 'pk', label: 'Слот 4. Другие характеристики (повышение квалификации)' }
+      ];
+
+      const CARDS = [
+        // edu
+        { id: 'edu1', group: 'edu', verdict: 'right',
+          name: 'Высшее образование (бакалавриат) по профилю.',
+          text: 'Главный библиограф относится к ОТФ E (7-й уровень). Базовое требование — высшее профильное образование.' },
+        { id: 'edu2', group: 'edu', verdict: 'wrong',
+          name: 'Среднее профессиональное образование (библиотечное).',
+          text: 'Требование занижено. Для ОТФ E нужно высшее, не СПО.' },
+        { id: 'edu3', group: 'edu', verdict: 'wrong',
+          name: 'Высшее образование (непрофильная магистратура) без ДПО.',
+          text: 'Непрофильное высшее допускается только при наличии ДПО.' },
+        // исправленная карточка edu4
+        { id: 'edu4', group: 'edu', verdict: 'wrong',
+          name: 'Высшее образование (бакалавриат) по любому направлению, без ДПО.',
+          text: 'Непрофильный бакалавриат принимается только вместе с ДПО по профилю (профпереподготовка или повышение квалификации). "Любое направление" без ДПО — не соответствует.' },
+
+        // exp
+        { id: 'exp4', group: 'exp', verdict: 'right',
+          name: 'Стаж работы в должности ведущего библиографа не менее 3 лет.',
+          text: 'Для главного (7-й уровень) стандарт требует 3 года ведущим.' },
+        { id: 'exp5', group: 'exp', verdict: 'wrong',
+          name: 'Стаж работы в должности библиографа не менее 1 года.',
+          text: 'Занижено – нужно 3 года ведущим, а не 1 год библиографом.' },
+        { id: 'exp6', group: 'exp', verdict: 'wrong',
+          name: 'Стаж работы на руководящих должностях не менее 5 лет.',
+          text: 'Избыточно – требуется 3 года ведущим, не руководящий стаж.' },
+        { id: 'exp7', group: 'exp', verdict: 'wrong',
+          name: 'Стаж работы в должности главного библиографа не менее 1 года.',
+          text: 'Неверно: для главного нужен стаж ведущим, а не главным.' },
+
+        // tasks
+        { id: 'tsk7', group: 'tasks', verdict: 'right',
+          name: 'Формирование, ведение и использование баз данных, подготовка библиографических, аналитических, полнотекстовых и мультимедийных продуктов.',
+          text: 'Точно отражает ОТФ E (E/03.7).' },
+        { id: 'tsk8', group: 'tasks', verdict: 'wrong',
+          name: 'Формирование справочно-поискового аппарата, ведение каталогов и картотек.',
+          text: 'Это ОТФ D (каталогизация), а не ОТФ E.' },
+        { id: 'tsk9', group: 'tasks', verdict: 'wrong',
+          name: 'Проведение комплексных научных исследований в области библиографоведения.',
+          text: 'Относится к ОТФ F, избыточно для главного библиографа.' },
+        { id: 'tsk10', group: 'tasks', verdict: 'wrong',
+          name: 'Организация работы библиотеки, руководство коллективом.',
+          text: 'Это управленческие функции, не входящие в ОТФ E.' },
+
+        // pk
+        { id: 'pk10', group: 'pk', verdict: 'right',
+          name: 'Рекомендуется ДПО (повышение квалификации) по профилю не реже 1 раза в 3 года.',
+          text: 'Зафиксировано в разделе «Другие характеристики» для всех ОТФ.' },
+        { id: 'pk11', group: 'pk', verdict: 'wrong',
+          name: 'Повышение квалификации не требуется при наличии профильного высшего.',
+          text: 'Профстандарт рекомендует регулярное ДПО всем, отказ недопустим.' },
+        { id: 'pk12', group: 'pk', verdict: 'wrong',
+          name: 'Рекомендуется профпереподготовка каждые 3 года.',
+          text: 'Для обновления знаний нужна повышение квалификации, а не переподготовка.' },
+        { id: 'pk13', group: 'pk', verdict: 'wrong',
+          name: 'Повышение квалификации не реже 1 раза в 5 лет.',
+          text: 'Рекомендуемый срок — 3 года, а не 5.' }
+      ];
+
+      const $ = id => document.getElementById(id);
+
+      const selected = {};
+
+      // Перемешивание массива (алгоритм Фишера — Йетса)
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // ---- Построение слотов ----
+      function buildSlots() {
+        const container = $('slotsContainer');
+        container.innerHTML = '';
+        GROUPS.forEach(g => {
+          const slotDiv = document.createElement('div');
+          slotDiv.className = 'slot';
+          slotDiv.id = 'slot-' + g.key;
+
+          const head = document.createElement('div');
+          head.className = 'head';
+          head.textContent = g.label;
+          slotDiv.appendChild(head);
+
+          const select = document.createElement('select');
+          select.id = 'sel-' + g.key;
+
+          const emptyOpt = document.createElement('option');
+          emptyOpt.value = '';
+          emptyOpt.textContent = '-- Выберите формулировку --';
+          select.appendChild(emptyOpt);
+
+          // Получаем карточки группы и перемешиваем их
+          const groupCards = shuffle(CARDS.filter(c => c.group === g.key));
+          groupCards.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name;
+            select.appendChild(opt);
+          });
+
+          select.addEventListener('change', function() {
+            const cardId = this.value;
+            if (!cardId) {
+              selected[g.key] = null;
+            } else {
+              selected[g.key] = cardId;
+            }
+            updateStatus();
+          });
+
+          slotDiv.appendChild(select);
+          container.appendChild(slotDiv);
+        });
+      }
+
+      // ---- Обновление строки статуса ----
+      function updateStatus() {
+        const filled = GROUPS.reduce((acc, g) => acc + (selected[g.key] ? 1 : 0), 0);
+        $('statusLine').textContent = `Выбрано: ${filled} из 4`;
+      }
+
+      // ---- Сброс классов слотов ----
+      function resetSlotClasses() {
+        GROUPS.forEach(g => {
+          const slot = $('slot-' + g.key);
+          if (slot) {
+            slot.classList.remove('correct', 'wrong');
+          }
+        });
+      }
+
+      // ---- Сброс всего ----
+      function resetAll() {
+        GROUPS.forEach(g => {
+          selected[g.key] = null;
+          const sel = $('sel-' + g.key);
+          if (sel) sel.value = '';
+        });
+        resetSlotClasses();
+        $('modalOverlay').classList.remove('active');
+        updateStatus();
+      }
+
+      // ---- Проверка и вывод модального окна ----
+      function checkAssembly() {
+        resetSlotClasses();
+
+        let allCorrect = true;
+        let summaryHTML = '<div class="summary">Результат сборки:</div>';
+
+        GROUPS.forEach(g => {
+          const slot = $('slot-' + g.key);
+          const cardId = selected[g.key];
+
+          let slotHTML = '<div class="modal-slot">';
+          slotHTML += `<div class="slot-title">${g.label}</div>`;
+
+          if (!cardId) {
+            slotHTML += '<div class="slot-verdict slot-empty">❌ Не выбран</div>';
+            allCorrect = false;
+          } else {
+            const card = CARDS.find(c => c.id === cardId);
+            const isCorrect = card.verdict === 'right';
+            if (isCorrect) {
+              slotHTML += `<div class="slot-verdict right">✅ Верно</div>`;
+              slot.classList.add('correct');
+            } else {
+              slotHTML += `<div class="slot-verdict wrong">❌ Неверно</div>`;
+              slot.classList.add('wrong');
+              allCorrect = false;
+            }
+            slotHTML += `<div class="slot-explanation">${card.text}</div>`;
+          }
+
+          slotHTML += '</div>';
+          summaryHTML += slotHTML;
+        });
+
+        if (allCorrect) {
+          summaryHTML = '<div class="summary" style="color:#12b76a;">✅ Инструкция собрана верно! Все четыре слота соответствуют ОТФ E.</div>' + summaryHTML;
+        } else {
+          summaryHTML = '<div class="summary" style="color:#f04438;">⚠️ Инструкция собрана неверно. Исправьте выделенные слоты.</div>' + summaryHTML;
+        }
+
+        $('modalBody').innerHTML = summaryHTML;
+        $('modalOverlay').classList.add('active');
+      }
+
+      // ---- Закрытие модального окна ----
+      function closeModal() {
+        $('modalOverlay').classList.remove('active');
+      }
+
+      // ---- Инициализация ----
+      document.addEventListener('DOMContentLoaded', function() {
+        buildSlots();
+        updateStatus();
+
+        $('checkBtn').addEventListener('click', checkAssembly);
+        $('resetBtn').addEventListener('click', resetAll);
+        $('modalClose').addEventListener('click', closeModal);
+        $('modalOverlay').addEventListener('click', function(e) {
+          if (e.target === this) closeModal();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
