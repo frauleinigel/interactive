@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Тренажёр: Годовой план работы ЦБС</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .container {
+            max-width: 760px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+            padding: 20px 18px 16px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #c0392b;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #4a5568;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .progress {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2d3748;
+            background: #edf2f7;
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 30px;
+            margin-bottom: 12px;
+        }
+
+        /* SVG-листок */
+        .fragment-svg {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 8px;
+            cursor: default;
+            filter: drop-shadow(0 3px 8px rgba(0,0,0,0.12));
+            border-radius: 4px;
+        }
+
+        .step-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #2c3e9b;
+            margin: 6px 0 10px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .option-btn {
+            background: linear-gradient(145deg, #f7f9fc, #eef1f5);
+            border: 1px solid #d1d9e6;
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s, box-shadow 0.15s;
+            color: #2d3748;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover {
+            background: linear-gradient(145deg, #eef1f5, #e2e7ed);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .nav-panel {
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+            align-items: center;
+        }
+
+        .nav-panel.visible {
+            display: flex;
+        }
+
+        .nav-btn {
+            border: none;
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .nav-btn:hover {
+            opacity: 0.85;
+        }
+
+        .nav-btn.reset-btn {
+            background: #f1c40f;
+            color: #1a202c;
+        }
+
+        .nav-btn.prev-btn {
+            background: #9b59b6;
+            color: #fff;
+        }
+
+        .nav-btn.next-btn {
+            background: #27ae60;
+            color: #fff;
+        }
+
+        .finish-message {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #2b6cb0;
+            padding: 24px 14px;
+            background: #ebf4ff;
+            border-radius: 10px;
+            margin: 8px 0 16px;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(3px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 14px;
+            max-width: 500px;
+            width: 100%;
+            padding: 20px 20px 16px;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.2);
+            position: relative;
+            animation: modalFade 0.25s ease-out;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            font-size: 26px;
+            line-height: 1;
+            color: #718096;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .modal-close:hover {
+            color: #1a202c;
+        }
+
+        .modal-body {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1a202c;
+            padding-right: 12px;
+        }
+
+        .modal-body .verdict-green {
+            color: #27ae60;
+            font-weight: 700;
+        }
+
+        .modal-body .verdict-red {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 14px 10px;
+            }
+            h1 {
+                font-size: 19px;
+            }
+            .option-btn {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .nav-btn {
+                font-size: 11px;
+                padding: 4px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <h1>Годовой план работы ЦБС</h1>
+        <p class="subtitle">Прочитайте каждый фрагмент плана и оцените его корректность. Сначала выберите тип ошибки, который содержит фрагмент, а затем подберите замену.</p>
+
+        <div class="progress" id="progressDisplay">Фрагмент 1 из 8</div>
+
+        <!-- SVG-листок (стиль эмодзи) -->
+        <svg class="fragment-svg" id="fragmentSvg" viewBox="0 0 500 220" preserveAspectRatio="xMidYMid meet">
+            <defs>
+                <!-- тень -->
+                <filter id="shadow" x="-5%" y="-5%" width="115%" height="115%">
+                    <feDropShadow dx="2" dy="3" stdDeviation="4" flood-opacity="0.15" />
+                </filter>
+                <!-- текстура бумаги (лёгкий шум) -->
+                <filter id="paperTexture">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" result="noise" />
+                    <feColorMatrix type="matrix" values="1 0 0 0 0  0 0.97 0 0 0  0 0.92 0 0 0  0 0 0 0.06 0" in="noise" result="coloredNoise" />
+                    <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
+                </filter>
+                <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fdfaf2" />
+                    <stop offset="100%" stop-color="#f5efe4" />
+                </linearGradient>
+                <!-- маркер для линии отрыва (пунктир) -->
+                <pattern id="dashPattern" width="10" height="1" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="8" y2="0" stroke="#d4c5a9" stroke-width="1.5" stroke-dasharray="4 2" />
+                </pattern>
+            </defs>
+
+            <!-- основной лист с загнутым уголком -->
+            <g filter="url(#shadow)">
+                <!-- основной прямоугольник -->
+                <rect x="0" y="0" width="500" height="220" rx="8" ry="8" fill="url(#paperGrad)" filter="url(#paperTexture)" />
+                <!-- линия сгиба (имитация отрыва) -->
+                <line x1="0" y1="50" x2="500" y2="50" stroke="url(#dashPattern)" stroke-width="1.5" opacity="0.3" />
+                <!-- загнутый уголок (правый нижний) -->
+                <path d="M 480 220 L 500 200 L 500 220 Z" fill="#e8e0d0" stroke="#d4c5a9" stroke-width="1" />
+                <path d="M 480 220 L 500 200" fill="none" stroke="#cbb99f" stroke-width="1.5" />
+            </g>
+
+            <!-- текст фрагмента -->
+            <foreignObject x="25" y="20" width="450" height="180">
+                <div xmlns="http://www.w3.org/1999/xhtml" style="font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 15px; line-height: 1.6; color: #2d3748; word-wrap: break-word; overflow-wrap: break-word; height: 100%;" id="cardTextSvg">
+                    Загрузка…
+                </div>
+            </foreignObject>
+
+            <!-- маленькая линия-росчерк (как от руки) -->
+            <path d="M 30 210 Q 60 205 100 210" fill="none" stroke="#cbb99f" stroke-width="1" opacity="0.4" />
+        </svg>
+
+        <div id="stepLabel" class="step-label">Выберите тип ошибки</div>
+
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="nav-panel" id="navPanel">
+            <button class="nav-btn reset-btn" id="resetBtn">Начать сначала</button>
+            <button class="nav-btn prev-btn" id="prevBtn">Изменить последний ответ</button>
+            <button class="nav-btn next-btn" id="nextBtn" style="display:none;">Далее</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <button class="modal-close" id="modalCloseBtn">&times;</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // --------------------------------------------------------------
+        //  ДАННЫЕ (те же, что и в предыдущей версии)
+        // --------------------------------------------------------------
+        const FRAGMENTS = [{
+            text: '«Для выполнения плана по посещаемости увеличить долю развлекательных мероприятий, игротек и концертов в читальном зале до 70 процентов от общего числа событий».',
+            step1: {
+                options: [
+                    'Нарушение баланса между платными и бесплатными услугами учреждения культуры',
+                    'Игнорирование требований по зонированию пространства модельной библиотеки',
+                    'Смещение фокуса на клубно-досуговую работу в ущерб информационно-библиотечным функциям'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Ошибка — подмена профильных функций досугом. Искусственный рост посещаемости за счет развлечений ведет к утрате библиотечной специфики и превращению учреждения в обычный клуб (инерционный сценарий).',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Сбалансировать досуговые форматы с просветительскими проектами, привязывая каждое событие к фонду библиотеки и задачам приобщения к знаниям».',
+                    '«Сократить количество культурно-массовых событий до двух в квартал, сосредоточив ресурсы отдела на индивидуальном обслуживании читателей на абонементе».',
+                    '«Перенести игротеки и концерты на вечернее время и выходные дни, чтобы сохранить тишину в читальном зале для работы с книгами в будни».'
+                ],
+                correct: 0,
+                correctMessage: 'Верно! Такая формулировка сохраняет уникальную миссию библиотеки как центра знаний и культуры, предотвращая ее перерождение в обычный досуговый клуб.',
+                incorrectMessages: [
+                    '',
+                    'Неверно! Полный отказ от просветительских мероприятий противоречит цели Стратегии — приобщению граждан к культуре и созданию условий для творческой самореализации. Нужен баланс досуга и работы с книгой.',
+                    'Неверно! Изменение расписания не решает суть проблемы: 70 процентов развлекательного контента по-прежнему размывают профильную миссию библиотеки и ведут к инерционному сценарию.'
+                ]
+            }
+        }, {
+            text: '«Списать ветхую литературу прошлых десятилетий и полностью перевести обслуживание по этим отраслям знания на бесплатные поисковые системы в интернете».',
+            step1: {
+                options: [
+                    'Нарушение сроков списания устаревших документов из библиотечного фонда',
+                    'Подмена системного комплектования и верифицированных баз данных открытым поиском в сети',
+                    'Нецелевое использование интернет-трафика, выделенного для служебных задач'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Ошибка — отказ от пополнения фонда и замена проверенных ресурсов открытым интернетом. Это лишает читателей доступа к достоверным научным и практическим знаниям.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Оставить ветхие издания в фонде до выделения целевого федерального финансирования на покупку новых бумажных книг».',
+                    '«Сформировать заявку на комплектование с учетом процента списания и включить в план обслуживания работу с верифицированными ресурсами Национальной электронной библиотеки».',
+                    '«Составить для читателей список рекомендованных учебников и справочников с указанием коммерческих интернет-магазинов для их самостоятельного приобретения».'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Вы одновременно обосновываете обновление бумажного фонда и гарантируете читателям доступ к проверенной, достоверной информации через государственные цифровые платформы.',
+                incorrectMessages: [
+                    'Неверно! Хранение физически и морально устаревших книг снижает интерес читателей и нарушает нормативы обновляемости фонда. Ветхие издания нужно списывать, но грамотно восполнять.',
+                    '',
+                    'Неверно! Такая формулировка нарушает конституционное право граждан на бесплатный и равный доступ к информации, закрепленное в главной цели Стратегии.'
+                ]
+            }
+        }, {
+            text: '«Для оптимизации расходов на подписку отказаться от подключения к Национальной электронной библиотеке, так как большинство читателей филиала предпочитают бумажные книги».',
+            step1: {
+                options: [
+                    'Нарушение нормативов по соотношению бумажных и электронных изданий в фонде',
+                    'Игнорирование запросов пожилой аудитории, не владеющей компьютерной грамотностью',
+                    'Консервация цифрового неравенства и отказ от интеграции в единое информационное пространство'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Ошибка — искусственное ограничение доступа к государственным цифровым ресурсам. Базовый и инновационный сценарии требуют активного развития НЭБ и преодоления цифрового неравенства.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Перевести на работу с НЭБ исключительно студентов и старшеклассников, сохранив для остальных категорий читателей обслуживание только по бумажному фонду».',
+                    '«Подключить читальный зал к НЭБ и разместить на информационном стенде инструкцию по самостоятельной регистрации на портале».',
+                    '«Обеспечить доступ к НЭБ в зале и запустить серию практических консультаций по работе с государственными электронными коллекциями для разных групп читателей».'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Этот пункт напрямую реализует инновационный сценарий Стратегии: вы не просто подключаете ресурс формально, а формируете у читателей навык работы с ним.',
+                incorrectMessages: [
+                    'Неверно! Разделение читателей по возрасту при доступе к государственным платформам противоречит принципу равного доступа к информации и знаниям.',
+                    'Неверно! Пассивного размещения инструкции недостаточно. Без активного продвижения и обучения читателей цифровой ресурс останется невостребованным.',
+                    ''
+                ]
+            }
+        }, {
+            text: '«Обеспечить доступность услуг для маломобильных граждан за счет упрощенной выдачи книг их родственникам по читательскому билету».',
+            step1: {
+                options: [
+                    'Несоответствие графика работы абонемента потребностям работающих родственников',
+                    'Формальный подход к созданию доступной среды и подмена внестационарного обслуживания',
+                    'Нарушение правил сохранности библиотечного фонда при выдаче книг третьим лицам'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Ошибка — перекладывание задачи доступности на родственников. Стратегия требует развития полноценного внестационарного обслуживания, дистанционных сервисов и адаптации пространства под нужды людей с ограничениями по здоровью.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Закрепить обязанность по доставке книг на дом за добровольцами без фиксации этой работы в планах и статистической отчетности филиала».',
+                    '«Выделить на абонементе приоритетное окно обслуживания для родственников, которые берут литературу для маломобильных читателей».',
+                    '«Организовать выездное внестационарное обслуживание на дому, а также обеспечить удаленный доступ к цифровым коллекциям и изданиям специальных форматов».'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Такое решение обеспечивает полноценную информационную и физическую доступность библиотечных услуг для людей с ограничениями по здоровью, как того требует инновационный сценарий.',
+                incorrectMessages: [
+                    'Неверно! Внестационарное обслуживание — системная задача библиотеки, которая должна планироваться, ресурсно обеспечиваться и учитываться в работе.',
+                    'Неверно! Это не обеспечивает личный доступ самого человека с ограничениями по здоровью к библиотечным ресурсам и информационной среде.',
+                    ''
+                ]
+            }
+        }, {
+            text: '«Закрепить работу с электронными каталогами и социальными сетями исключительно за единственным молодым специалистом отдела, освободив остальных сотрудников от освоения цифровых сервисов».',
+            step1: {
+                options: [
+                    'Неравномерное распределение должностных обязанностей между сотрудниками отдела',
+                    'Завышение требований к квалификации молодых специалистов без стажа работы',
+                    'Отказ от формирования новых профессиональных компетенций и переподготовки всего коллектива'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Ошибка — консервация кадрового отставания. Стратегия требует непрерывной переподготовки и освоения цифровых компетенций всеми сотрудниками отрасли.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Приостановить ведение социальных сетей и наполнение электронного каталога до завершения плановой аттестации всего персонала библиотеки».',
+                    '«Включить в график работы отдела регулярные внутренние практикумы и курсы повышения квалификации по работе с цифровыми платформами для всех сотрудников».',
+                    '«Установить для молодого специалиста надбавку за интенсивность труда, сохранив привычный бумажный формат работы для остальных сотрудников».'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Непрерывное обучение и развитие цифровых компетенций всего штата — одна из шести ключевых задач Стратегии, которая делает библиотеку устойчивой к кадровым переменам.',
+                incorrectMessages: [
+                    'Неверно! Остановка цифровых сервисов отбрасывает учреждение в инерционный сценарий и снижает доступность информации для читателей.',
+                    '',
+                    'Неверно! Доплата одному человеку не решает задачу цифровизации всей библиотеки. При его увольнении или отпуске работа с электронными ресурсами полностью остановится.'
+                ]
+            }
+        }, {
+            text: '«Планировать просветительские проекты для подростков и студентов автономно, без взаимодействия со школьными и вузовскими библиотеками района во избежание дублирования статистики».',
+            step1: {
+                options: [
+                    'Искусственное занижение плановых показателей по охвату молодежной аудитории',
+                    'Ведомственная разобщенность и нарушение преемственности в сопровождении читателя',
+                    'Несоблюдение требований по ведению единой государственной статистики формы 6-НК'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Ошибка — искусственная изоляция. В Стратегии прямо указана проблема разрыва преемственности между детскими, школьными, юношескими и научными библиотеками.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Сосредоточить работу муниципального отдела на взрослом и пожилом населении, передав просветительские проекты для молодежи в ведение учебных заведений».',
+                    '«Объединить фонды муниципальной и школьной библиотек в единое хранилище на базе общеобразовательной школы для координации работы».',
+                    '«Заключить соглашения о партнерстве со школьными и вузовскими библиотеками района для совместных профориентационных и научных проектов с четким разграничением учета».'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Координация между библиотеками разных ведомств восстанавливает непрерывное сопровождение читателя от школы до вуза и науки, усиливая общий образовательный эффект.',
+                incorrectMessages: [
+                    'Неверно! Молодежь — одна из приоритетных аудиторий Стратегии. Отказ от работы с ней противоречит задаче формирования единого информационного пространства знаний.',
+                    'Неверно! Стратегия критикует механическое слияние общедоступных библиотек со школами, так как это ведет к свертыванию библиотечного обслуживания взрослого населения.',
+                    ''
+                ]
+            }
+        }, {
+            text: '«Отложить работу по выявлению и оцифровке редких краеведческих изданий до завершения полной инвентаризации основного фонда и ремонта хранилища».',
+            step1: {
+                options: [
+                    'Нарушение сроков проведения плановой инвентаризации библиотечного фонда',
+                    'Неправильное распределение нагрузки между отделом хранения и отделом обслуживания',
+                    'Игнорирование приоритетной задачи по сохранению книжных памятников и культурного наследия'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Ошибка — откладывание работы с редким фондом. Обеспечение сохранности книжных памятников и перевод их в цифровой вид для открытого доступа — один из главных приоритетов Стратегии.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Передать все редкие краеведческие издания на постоянное хранение в местный краеведческий музей, чтобы снять с библиотеки ответственность за их сохранность».',
+                    '«Ограничить выдачу редких краеведческих изданий читателям, закрыв доступ к фонду до выделения средств на реставрацию».',
+                    '«Включить в план поэтапную сверку краеведческого фонда с критериями книжных памятников и подать заявку на участие в федеральных проектах по их оцифровке».'
+                ],
+                correct: 2,
+                correctMessage: 'Верно! Вы встраиваете локальную работу в федеральные целевые проекты Стратегии, обеспечивая одновременно и физическую защиту редких книг, и свободный онлайн-доступ к ним для граждан.',
+                incorrectMessages: [
+                    'Неверно! Стратегия относит передачу библиотечных фондов музеям и другим организациям к негативным тенденциям, ведущим к свертыванию библиотечной деятельности.',
+                    'Неверно! Простое закрытие доступа нарушает право граждан на приобщение к культурным ценностям. Стратегия требует сочетать сохранность с предоставлением изданий в публичное пользование.',
+                    ''
+                ]
+            }
+        }, {
+            text: '«Перевести два сельских филиала на работу три дня в неделю по четыре часа без организации выездных пунктов выдачи из-за низкой текущей посещаемости».',
+            step1: {
+                options: [
+                    'Несоответствие материально-технической базы сельских филиалов модельным стандартам',
+                    'Сокращение времени работы и снижение физической доступности библиотечных услуг',
+                    'Нарушение трудового законодательства при расчете ставок сельских библиотекарей'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Ошибка — механическое урезание графика работы без компенсации внестационарным обслуживанием. Это прямое следование инерционному сценарию, ущемляющее права сельских жителей.',
+                incorrectMessage: 'Неверно! Прочитайте фрагмент повторно и дайте ответ еще раз.'
+            },
+            step2: {
+                options: [
+                    '«Закрыть малопосещаемые сельские филиалы и передать их книжные фонды в ближайший районный центр для экономии бюджета».',
+                    '«Синхронизировать график работы сельских филиалов с потребностями работающего населения и школьников, а для отдаленных деревень составить четкий маршрут внестационарного обслуживания».',
+                    '«Перевести сельские филиалы в структуру местных культурно-досуговых центров с сохранением укороченного графика работы».'
+                ],
+                correct: 1,
+                correctMessage: 'Верно! Гибкий график и продуманная маршрутизация внестационарных пунктов защищают право сельских жителей на свободный доступ к информации и тормозят деградацию сельской сети.',
+                incorrectMessages: [
+                    'Неверно! Стратегия относит сокращение количества сельских библиотек к главным негативным тенденциям, так как это лишает жителей села доступа к достоверной информации.',
+                    '',
+                    'Неверно! Стратегия указывает, что передача библиотек в структуру культурно-досуговых центров ведет к утрате профильных функций и сворачиванию библиотечной деятельности.'
+                ]
+            }
+        }];
+
+        // --------------------------------------------------------------
+        //  СОСТОЯНИЕ
+        // --------------------------------------------------------------
+        let currentFragment = 0;
+        let currentStep = 1;
+        let isFinished = false;
+        let hasAnswered = false;
+
+        const progressDisplay = document.getElementById('progressDisplay');
+        // Для подсветки используем изменение фона листка? Нет, сделаем через обводку или цвет левой полоски. Но в этом дизайне нет левой полоски. Проще всего менять цвет фона самого листка? Лучше добавить невидимую рамку и менять её цвет.
+        // Добавим в SVG элемент-рамку, который будем перекрашивать.
+        // Создадим его динамически? Проще добавить в SVG прямоугольник с id="svgBorder" и менять stroke.
+        const svgBorder = document.getElementById('svgBorder') || createBorder();
+        function createBorder() {
+            const svg = document.getElementById('fragmentSvg');
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', '2');
+            rect.setAttribute('y', '2');
+            rect.setAttribute('width', '496');
+            rect.setAttribute('height', '216');
+            rect.setAttribute('rx', '7');
+            rect.setAttribute('ry', '7');
+            rect.setAttribute('fill', 'none');
+            rect.setAttribute('stroke', '#9c5a3c');
+            rect.setAttribute('stroke-width', '3');
+            rect.setAttribute('id', 'svgBorder');
+            svg.insertBefore(rect, svg.firstChild);
+            return rect;
+        }
+
+        const cardTextSvg = document.getElementById('cardTextSvg');
+        const stepLabel = document.getElementById('stepLabel');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const navPanel = document.getElementById('navPanel');
+        const resetBtn = document.getElementById('resetBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalBody = document.getElementById('modalBody');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+        // --------------------------------------------------------------
+        //  ФУНКЦИИ ОТОБРАЖЕНИЯ
+        // --------------------------------------------------------------
+        function render() {
+            // Сброс рамки
+            svgBorder.setAttribute('stroke', '#9c5a3c');
+            svgBorder.setAttribute('stroke-width', '3');
+            nextBtn.style.display = 'none';
+
+            if (isFinished) {
+                progressDisplay.textContent = 'Тренажёр завершён';
+                cardTextSvg.textContent = '';
+                stepLabel.style.display = 'none';
+                optionsContainer.innerHTML = `<div class="finish-message">🎉 Вы успешно разобрали все 8 фрагментов!<br>Можете начать заново.</div>`;
+                navPanel.classList.add('visible');
+                nextBtn.style.display = 'none';
+                document.getElementById('fragmentSvg').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('fragmentSvg').style.display = 'block';
+            const frag = FRAGMENTS[currentFragment];
+            const total = FRAGMENTS.length;
+            progressDisplay.textContent = `Фрагмент ${currentFragment + 1} из ${total}`;
+            stepLabel.style.display = 'block';
+            cardTextSvg.textContent = frag.text;
+
+            if (currentStep === 1) {
+                stepLabel.textContent = 'Выберите тип ошибки';
+                renderStep1(frag);
+            } else {
+                stepLabel.textContent = 'Выберите корректную замену';
+                renderStep2(frag);
+            }
+
+            if (hasAnswered) {
+                navPanel.classList.add('visible');
+            } else {
+                navPanel.classList.remove('visible');
+            }
+            nextBtn.style.display = 'none';
+        }
+
+        function renderStep1(frag) {
+            const opts = frag.step1.options;
+            let html = '';
+            opts.forEach((text, idx) => {
+                html += `<button class="option-btn" data-index="${idx}" data-step="1">${text}</button>`;
+            });
+            optionsContainer.innerHTML = html;
+            document.querySelectorAll('[data-step="1"]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const index = parseInt(this.dataset.index);
+                    handleStep1Answer(index);
+                });
+            });
+        }
+
+        function renderStep2(frag) {
+            const opts = frag.step2.options;
+            let html = '';
+            opts.forEach((text, idx) => {
+                html += `<button class="option-btn" data-index="${idx}" data-step="2">${text}</button>`;
+            });
+            optionsContainer.innerHTML = html;
+            document.querySelectorAll('[data-step="2"]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const index = parseInt(this.dataset.index);
+                    handleStep2Answer(index);
+                });
+            });
+        }
+
+        // --------------------------------------------------------------
+        //  ЛОГИКА ПРОВЕРКИ
+        // --------------------------------------------------------------
+        function handleStep1Answer(index) {
+            if (isFinished) return;
+            const frag = FRAGMENTS[currentFragment];
+            const step1 = frag.step1;
+
+            hasAnswered = true;
+
+            if (index === step1.correct) {
+                svgBorder.setAttribute('stroke', '#27ae60');
+                showModal(step1.correctMessage, true, () => {
+                    nextBtn.style.display = 'inline-block';
+                    navPanel.classList.add('visible');
+                    disableOptions(true);
+                });
+            } else {
+                svgBorder.setAttribute('stroke', '#e74c3c');
+                showModal(step1.incorrectMessage, false, () => {
+                    disableOptions(true);
+                    navPanel.classList.add('visible');
+                    nextBtn.style.display = 'none';
+                });
+            }
+        }
+
+        function handleStep2Answer(index) {
+            if (isFinished) return;
+            const frag = FRAGMENTS[currentFragment];
+            const step2 = frag.step2;
+
+            hasAnswered = true;
+
+            if (index === step2.correct) {
+                svgBorder.setAttribute('stroke', '#27ae60');
+                showModal(step2.correctMessage, true, () => {
+                    nextBtn.style.display = 'inline-block';
+                    navPanel.classList.add('visible');
+                    disableOptions(true);
+                });
+            } else {
+                svgBorder.setAttribute('stroke', '#e74c3c');
+                const msg = step2.incorrectMessages[index] || 'Неверно. Попробуйте ещё раз.';
+                showModal(msg, false, () => {
+                    disableOptions(true);
+                    navPanel.classList.add('visible');
+                    nextBtn.style.display = 'none';
+                });
+            }
+        }
+
+        function disableOptions(disabled) {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = disabled;
+            });
+        }
+
+        // --------------------------------------------------------------
+        //  МОДАЛЬНОЕ ОКНО
+        // --------------------------------------------------------------
+        function showModal(text, isCorrect, onClose) {
+            let verdict = isCorrect ? '<span class="verdict-green">Верно!</span>' : '<span class="verdict-red">Неверно!</span>';
+            let updatedText = text;
+            if (text.startsWith('Верно!')) {
+                updatedText = verdict + text.slice(6);
+            } else if (text.startsWith('Неверно!')) {
+                updatedText = verdict + text.slice(8);
+            } else {
+                updatedText = verdict + ' ' + text;
+            }
+            modalBody.innerHTML = `<p>${updatedText}</p>`;
+            modalOverlay.classList.add('active');
+
+            const closeHandler = function() {
+                modalOverlay.classList.remove('active');
+                modalCloseBtn.removeEventListener('click', closeHandler);
+                if (onClose && typeof onClose === 'function') {
+                    onClose();
+                }
+            };
+
+            modalCloseBtn.addEventListener('click', closeHandler);
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    closeHandler();
+                }
+            });
+        }
+
+        // --------------------------------------------------------------
+        //  НАВИГАЦИЯ
+        // --------------------------------------------------------------
+        resetBtn.addEventListener('click', function() {
+            currentFragment = 0;
+            currentStep = 1;
+            isFinished = false;
+            hasAnswered = false;
+            nextBtn.style.display = 'none';
+            disableOptions(false);
+            svgBorder.setAttribute('stroke', '#9c5a3c');
+            render();
+        });
+
+        prevBtn.addEventListener('click', function() {
+            if (isFinished) {
+                isFinished = false;
+                currentFragment = FRAGMENTS.length - 1;
+                currentStep = 1;
+                hasAnswered = true;
+                nextBtn.style.display = 'none';
+                disableOptions(false);
+                svgBorder.setAttribute('stroke', '#9c5a3c');
+                render();
+                return;
+            }
+            disableOptions(false);
+            svgBorder.setAttribute('stroke', '#9c5a3c');
+            nextBtn.style.display = 'none';
+            render();
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (isFinished) return;
+            if (currentStep === 1) {
+                currentStep = 2;
+                nextBtn.style.display = 'none';
+                disableOptions(false);
+                svgBorder.setAttribute('stroke', '#9c5a3c');
+                render();
+            } else {
+                if (currentFragment + 1 < FRAGMENTS.length) {
+                    currentFragment++;
+                    currentStep = 1;
+                    nextBtn.style.display = 'none';
+                    disableOptions(false);
+                    svgBorder.setAttribute('stroke', '#9c5a3c');
+                    render();
+                } else {
+                    isFinished = true;
+                    render();
+                }
+            }
+        });
+
+        // --------------------------------------------------------------
+        //  СТАРТ
+        // --------------------------------------------------------------
+        render();
+    </script>
+</body>
+</html>
