@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина закупок</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .app {
+            max-width: 1050px;
+            width: 100%;
+            background: white;
+            border-radius: 0;
+            padding: 20px 25px 30px;
+            box-shadow: none;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 16px;
+            color: #1d2b3e;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.3;
+        }
+        .context-box {
+            border: 2px solid #2c7be0;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            font-size: 0.94rem;
+            color: #000000;
+            line-height: 1.5;
+            background: #ffffff;
+            font-weight: 500;
+        }
+        .context-box p {
+            margin: 6px 0;
+        }
+        .context-box ul {
+            margin: 6px 0;
+            padding-left: 20px;
+        }
+        .context-box li {
+            margin-bottom: 2px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* корзина — без изменений */
+        .cart-area {
+            background: white;
+            border-radius: 16px;
+            padding: 14px 16px 18px;
+            border: 2px dashed #b8c9e0;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .cart-area.drag-over {
+            border-color: #2d7bea;
+            background: #fafcff;
+        }
+        .cart-title {
+            font-weight: 600;
+            color: #1f344c;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cart-items {
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 12px;
+            padding: 6px 10px 6px 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            gap: 8px;
+            border: 1px solid #e4e9f0;
+            animation: fadeIn 0.2s ease;
+        }
+        .cart-item .mini-color {
+            width: 18px;
+            height: 24px;
+            border-radius: 3px 8px 8px 3px;
+            flex-shrink: 0;
+        }
+        .cart-item .mini-title {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #1f2d44;
+            flex: 1;
+            line-height: 1.2;
+        }
+        .cart-item .remove-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #8c9eb3;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .cart-item .remove-btn:hover {
+            color: #c0392b;
+        }
+        .cart-empty {
+            color: #8ea0b9;
+            font-size: 0.9rem;
+            padding: 12px 0;
+            text-align: center;
+        }
+        .cart-count {
+            font-size: 0.85rem;
+            color: #4a6b8a;
+        }
+        .check-btn {
+            background: #1d3d6b;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 22px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .check-btn:hover {
+            background: #143157;
+        }
+        .check-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* полка с книгами — уменьшаем отступы */
+        .shelf {
+            min-width: 0;
+        }
+        .shelf-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1b2a3f;
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+        }
+        .book-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .book-card {
+            background: white;
+            border-radius: 14px;
+            padding: 8px 10px 8px;           /* уменьшенные отступы */
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            cursor: grab;
+            transition: transform 0.1s, box-shadow 0.2s;
+            border: 2px solid transparent;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 0.85rem;
+            line-height: 1.2;
+        }
+        .book-card:active {
+            cursor: grabbing;
+        }
+        .book-card.dragging {
+            opacity: 0.6;
+            transform: scale(0.95);
+        }
+
+        .book-cover {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 0;           /* убран нижний отступ */
+        }
+        .book-cover .color-strip {
+            width: 8px;
+            height: 36px;
+            border-radius: 4px 0 0 4px;
+            flex-shrink: 0;
+        }
+        .book-cover .book-icon {
+            font-size: 2.2rem;
+            line-height: 1;
+        }
+        .book-title {
+            font-weight: 500;
+            color: #1f2a3e;
+            margin-top: 4px;            /* небольшой отступ сверху, чтобы не слипалось */
+        }
+
+        /* модальное окно */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 28px 28px 22px;
+            max-width: 560px;
+            width: 90%;
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
+            position: relative;
+            animation: modalFade 0.25s ease;
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #7b8ba0;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: #1d2b3e;
+        }
+        .modal-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #1a2a3f;
+            padding-right: 20px;
+        }
+        .modal-success {
+            border-left: 6px solid #27ae60;
+        }
+        .modal-fail {
+            border-left: 6px solid #e74c3c;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                grid-template-columns: 240px 1fr;
+                gap: 15px;
+            }
+        }
+        @media (max-width: 500px) {
+            .layout {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .cart-area {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>📚 Корзина закупок: перетащите в область «Включить в заказ» 4 наиболее обоснованные позиции</h1>
+    <div class="context-box">
+        <p>Вы комплектуете фонд городской библиотеки-филиала. Бюджет на докомплектование ограничен: можно выбрать ровно 4 позиции из 8 предложенных.</p>
+        <p>Исходные данные вашей библиотеки:<br>
+        • Постоянные читатели: семьи с детьми, студенты колледжей и пенсионеры.<br>
+        • Анализ фонда: художественная классика представлена в избытке (обращаемость низкая — 0,4), ощущается острая нехватка современной подростковой литературы и книг по практической психологии.<br>
+        • Тетрадь отказов за последний месяц: 14 запросов на книги по нейросетям и промпт-инжинирингу, 9 запросов на нон-фикшн о финансовой грамотности, 2 запроса на редкий узкоспециализированный справочник по пчеловодству.</p>
+    </div>
+
+    <div class="layout">
+        <!-- Корзина слева -->
+        <div class="cart-area" id="cartArea">
+            <div class="cart-title">🛒 Включить в заказ <span class="cart-count" id="cartCount">0 / 4</span></div>
+            <div class="cart-items" id="cartItems">
+                <div class="cart-empty" id="cartEmpty">Перетащите сюда книги</div>
+            </div>
+            <button class="check-btn" id="checkBtn" disabled>Проверить комплектацию</button>
+        </div>
+
+        <!-- Полка с книгами -->
+        <div class="shelf">
+            <div class="shelf-title">📖 Книги на рассмотрение</div>
+            <div class="book-grid" id="bookGrid"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content" id="modalContent">
+        <button class="modal-close" id="modalClose">✕</button>
+        <div class="modal-text" id="modalText">Результат</div>
+    </div>
+</div>
+
+<script>
+    const rawBooks = [
+        { id: 'b1', title: 'Практическое руководство по работе с нейросетями (издание текущего года)', color: '#c0392b', correct: true,
+          hint: '✅ Практическое руководство по работе с нейросетями (издание текущего года). Обоснование: Закрывает массовый неудовлетворенный спрос из тетради отказов, тема на пике актуальности.' },
+        { id: 'b2', title: 'Сборник современной прозы для подростков (лауреат литературной премии)', color: '#2980b9', correct: true,
+          hint: '✅ Сборник современной прозы для подростков (лауреат литературной премии). Обоснование: Восполняет пробел в фонде для целевой аудитории (школьники и студенты колледжей).' },
+        { id: 'b3', title: 'Книга известного психолога о борьбе со стрессом и выгоранием', color: '#27ae60', correct: true,
+          hint: '✅ Книга известного психолога о борьбе со стрессом и выгоранием. Обоснование: Попадает в выявленный дефицит фонда и интерес взрослой аудитории, гарантирует высокую обращаемость.' },
+        { id: 'b4', title: 'Популярный гид по личным финансам и защите от мошенников', color: '#e67e22', correct: true,
+          hint: '✅ Популярный гид по личным финансам и защите от мошенников. Обоснование: Подтверждено тетрадью отказов, актуально сразу для двух групп читателей (пенсионеров и молодежи).' },
+        { id: 'b5', title: 'Подарочное иллюстрированное собрание сочинений Л. Н. Толстого', color: '#8e44ad', correct: false,
+          hint: '❌ Подарочное иллюстрированное собрание сочинений Л. Н. Толстого. Почему не берем: Классика в фонде уже в избытке и имеет низкую обращаемость; дорогое подарочное издание «съест» бюджет без роста книговыдачи.' },
+        { id: 'b6', title: 'Энциклопедия «Основы программирования на языке Pascal» (издание 2014 года)', color: '#d35400', correct: false,
+          hint: '❌ Энциклопедия «Основы программирования на языке Pascal» (издание 2014 года). Почему не берем: В отраслевой IT-литературе данные старше 3–5 лет морально устаревают; такая книга сразу уйдет в необращаемый пассив.' },
+        { id: 'b7', title: 'Справочник «Промышленное пчеловодство в северных широтах»', color: '#7f8c8d', correct: false,
+          hint: '❌ Справочник «Промышленное пчеловодство в северных широтах». Почему не берем: Всего 2 отказа в городской библиотеке — это случайный, а не системный спрос. Для таких запросов разумнее использовать МБА (межбиблиотечный абонемент), а не тратить бюджет на покупку.' },
+        { id: 'b8', title: 'Роман-бестселлер «Тень за окном» (в наличии уже есть 5 экземпляров, 4 из них стоят на полке)', color: '#c06f7a', correct: false,
+          hint: '❌ Роман-бестселлер «Тень за окном». Почему не берем: Экземплярность уже избыточна — свободные книги стоят без движения, докупать тираж нет смысла.' }
+    ];
+
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    let booksData = shuffleArray(rawBooks);
+    let selectedIds = [];
+
+    const grid = document.getElementById('bookGrid');
+    const cartItems = document.getElementById('cartItems');
+    const cartEmpty = document.getElementById('cartEmpty');
+    const cartCount = document.getElementById('cartCount');
+    const checkBtn = document.getElementById('checkBtn');
+    const cartArea = document.getElementById('cartArea');
+
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalContent = document.getElementById('modalContent');
+    const modalText = document.getElementById('modalText');
+    const modalClose = document.getElementById('modalClose');
+
+    function renderBooks() {
+        grid.innerHTML = '';
+        booksData.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.draggable = true;
+            card.dataset.id = book.id;
+            card.innerHTML = `
+                <div class="book-cover">
+                    <div class="color-strip" style="background: ${book.color};"></div>
+                    <div class="book-icon">📖</div>
+                </div>
+                <div class="book-title">${book.title}</div>
+            `;
+            card.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', book.id);
+                card.classList.add('dragging');
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    cartArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        cartArea.classList.add('drag-over');
+    });
+    cartArea.addEventListener('dragleave', () => {
+        cartArea.classList.remove('drag-over');
+    });
+    cartArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        cartArea.classList.remove('drag-over');
+        const id = e.dataTransfer.getData('text/plain');
+        addToCart(id);
+    });
+
+    function addToCart(id) {
+        if (selectedIds.length >= 4) {
+            alert('Можно выбрать только 4 книги. Удалите одну из корзины.');
+            return;
+        }
+        if (selectedIds.includes(id)) return;
+        selectedIds.push(id);
+        updateCartUI();
+        checkBtn.disabled = false;
+    }
+
+    function removeFromCart(id) {
+        selectedIds = selectedIds.filter(i => i !== id);
+        updateCartUI();
+        if (selectedIds.length === 0) checkBtn.disabled = true;
+    }
+
+    function updateCartUI() {
+        cartItems.innerHTML = '';
+        if (selectedIds.length === 0) {
+            cartItems.appendChild(cartEmpty);
+            cartCount.textContent = '0 / 4';
+            return;
+        }
+        cartCount.textContent = `${selectedIds.length} / 4`;
+        selectedIds.forEach(id => {
+            const book = booksData.find(b => b.id === id);
+            if (!book) return;
+            const item = document.createElement('div');
+            item.className = 'cart-item';
+            item.innerHTML = `
+                <div class="mini-color" style="background: ${book.color};"></div>
+                <span class="mini-title">${book.title}</span>
+                <button class="remove-btn" data-id="${id}">✕</button>
+            `;
+            item.querySelector('.remove-btn').addEventListener('click', () => {
+                removeFromCart(id);
+            });
+            cartItems.appendChild(item);
+        });
+    }
+
+    checkBtn.addEventListener('click', () => {
+        const correctSelected = selectedIds.filter(id => {
+            const book = booksData.find(b => b.id === id);
+            return book && book.correct;
+        });
+        const allCorrect = selectedIds.length === 4 && correctSelected.length === 4;
+
+        let detailHtml = '';
+        selectedIds.forEach(id => {
+            const book = booksData.find(b => b.id === id);
+            if (book) detailHtml += `<div style="margin-bottom:6px;">${book.hint}</div>`;
+        });
+
+        let resultHtml = '';
+        if (allCorrect) {
+            resultHtml = '<div style="font-weight:600; font-size:1.1rem; margin-bottom:10px;">✅ Отлично! Вы выбрали 4 наиболее обоснованные позиции.</div>';
+            resultHtml += '<div style="color:#1d6e4a;">Бюджет использован эффективно. Подробнее:</div>' + detailHtml;
+        } else {
+            resultHtml = '<div style="font-weight:600; font-size:1.1rem; margin-bottom:10px;">❌ Комплектация неполная или неверная.</div>';
+            resultHtml += `<div style="color:#b13e3e;">Выбрано ${selectedIds.length} книг, из них обоснованных — ${correctSelected.length}. Нужно 4 из 4.</div>` + detailHtml;
+        }
+
+        modalText.innerHTML = resultHtml;
+        modalContent.className = 'modal-content ' + (allCorrect ? 'modal-success' : 'modal-fail');
+        modalOverlay.classList.add('active');
+    });
+
+    modalClose.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+    });
+    window.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) {
+            modalOverlay.classList.remove('active');
+        }
+    });
+
+    renderBooks();
+    updateCartUI();
+</script>
+</body>
+</html>
