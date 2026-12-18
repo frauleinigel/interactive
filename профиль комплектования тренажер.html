@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: приоритеты закупок</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .app {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            padding: 20px 25px 30px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 20px;
+            color: #1d2b3e;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* ДВЕ КОЛОНКИ НАВСЕГДА */
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .zones {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .zone {
+            background: white;
+            border-radius: 16px;
+            padding: 12px 14px 14px;
+            border: 2px dashed #b8c9e0;
+            transition: border-color 0.3s, background 0.3s;
+            min-height: 100px;
+        }
+        .zone.drag-over {
+            border-color: #2d7bea;
+            background: #fafcff;
+        }
+        .zone-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #1f344c;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+        }
+        .zone-items {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .zone-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 12px;
+            padding: 5px 8px 5px 6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            gap: 6px;
+            border: 1px solid #e4e9f0;
+            font-size: 0.82rem;
+            line-height: 1.2;
+            text-align: left;
+        }
+        .zone-item .remove-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            color: #8c9eb3;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .zone-item .remove-btn:hover { color: #c0392b; }
+        .zone-empty {
+            color: #8ea0b9;
+            font-size: 0.85rem;
+            padding: 10px 0;
+            text-align: left;
+        }
+
+        .cards-pool {
+            min-width: 0;
+        }
+        .pool-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1b2a3f;
+            margin-bottom: 12px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 6px 8px 6px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+            cursor: grab;
+            transition: transform 0.1s, box-shadow 0.2s;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 0.82rem;
+            line-height: 1.2;
+            font-weight: 500;
+            border-width: 2px;
+            border-style: solid;
+        }
+        .card:active { cursor: grabbing; }
+        .card.dragging { opacity: 0.6; transform: scale(0.95); }
+
+        .final-message {
+            background: #f0f9ff;
+            border: 2px solid #2c7be0;
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1d3b6b;
+            line-height: 1.5;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 28px 28px 22px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 16px 30px rgba(0,0,0,0.12);
+            position: relative;
+            animation: modalFade 0.25s ease;
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 18px;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #7b8ba0;
+            line-height: 1;
+        }
+        .modal-close:hover { color: #1d2b3e; }
+        .modal-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #1a2a3f;
+            padding-right: 20px;
+        }
+        .modal-success { border-left: 6px solid #27ae60; }
+        .modal-fail { border-left: 6px solid #e74c3c; }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* На узких экранах колонки сужаются, но остаются рядом */
+        @media (max-width: 800px) {
+            .layout {
+                grid-template-columns: 260px 1fr;
+                gap: 15px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .app {
+                padding: 15px 15px 20px;
+            }
+            .zone-title {
+                font-size: 0.85rem;
+            }
+        }
+        @media (max-width: 500px) {
+            /* Не перестраиваем в одну колонку, только уменьшаем */
+            .layout {
+                grid-template-columns: 200px 1fr;
+                gap: 10px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .zone-title {
+                font-size: 0.75rem;
+            }
+            .card {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>📚 Тренажёр: распределите 9 направлений по трём корзинам приоритетности</h1>
+
+    <div class="layout">
+        <div class="zones">
+            <div class="zone" id="zone1" data-zone="1">
+                <div class="zone-title">🥇 Первостепенный приоритет (ядро профиля, регулярные закупки в нескольких экземплярах)</div>
+                <div class="zone-items" id="zoneItems1"><div class="zone-empty">Перетащите сюда карточки</div></div>
+            </div>
+            <div class="zone" id="zone2" data-zone="2">
+                <div class="zone-title">🥈 Выборочный / Альтернативный приоритет (точечно 1–2 экз. или цифровые ресурсы / МБА)</div>
+                <div class="zone-items" id="zoneItems2"><div class="zone-empty">Перетащите сюда карточки</div></div>
+            </div>
+            <div class="zone" id="zone3" data-zone="3">
+                <div class="zone-title">❌ Исключить / Непрофильное (не включаем в профиль)</div>
+                <div class="zone-items" id="zoneItems3"><div class="zone-empty">Перетащите сюда карточки</div></div>
+            </div>
+        </div>
+
+        <div class="cards-pool">
+            <div class="pool-title">📌 Направления для распределения</div>
+            <div class="card-grid" id="cardGrid"></div>
+            <div class="final-message" id="finalMessage" style="display:none;">
+                🎉 Браво! Вы справились с этим кейсом и выстроили сбалансированный профиль комплектования.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content" id="modalContent">
+        <button class="modal-close" id="modalClose">✕</button>
+        <div class="modal-text" id="modalText"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- карточки ----------
+    const cardsData = [
+        { id: 'c1', title: 'Современная художественная литература и познавательные книги для детей 3–12 лет (печатный формат)', correctZone: 1,
+          feedback: {
+              1: '✅ Точно! Дети и родители составляют 45% вашей аудитории, а в этом сегменте сейчас острый дефицит. Это основа ядра вашего профиля.',
+              2: '❌ Не совсем так. Дети и родители — ваше ядро аудитории (45%), а полки в этом разделе пустеют. Точечных закупок здесь недостаточно — направление должно быть первостепенным.',
+              3: '❌ Ошибка. Отказ от закупки детской литературы противоречит демографии района и миссии библиотеки семейного типа.'
+          }},
+        { id: 'c2', title: 'Подростковая проза и графические романы (комиксы) для аудитории 13–18 лет', correctZone: 1,
+          feedback: {
+              1: '✅ Верно! Подростки и студенты колледжей составляют 30% ваших читателей, а спрос на комиксы и современную прозу подтвержден тетрадью отказов.',
+              2: '❌ Неверно. Подростки и студенты колледжей — это почти треть вашей аудитории (30%), и в этом разделе сейчас острый дефицит. Нужны системные закупки в ядро фонда.',
+              3: '❌ Ошибка. Комиксы и современная проза — главный инструмент привлечения подростков. Без них вы потеряете треть целевой аудитории.'
+          }},
+        { id: 'c3', title: 'Актуальные справочники и практикумы по праву и финансовой грамотности (взамен устаревших)', correctZone: 1,
+          feedback: {
+              1: '✅ Отличный расчет! Высокая обращаемость (2,4) доказывает востребованность темы, а из-за устаревания 80% книг старый фонд нужно списать и системно обновить.',
+              2: '❌ Ошибка. Обращаемость раздела высокая (2,4), но 80% фонда морально устарело до 2018 года. Требуется полноценное обновление ядра, а не единичные экземпляры.',
+              3: '❌ Ошибка. Высокая обращаемость подтверждает, что раздел активно читают, но старые правовые нормы опасны для читателей — фонд нужно срочно восполнить.'
+          }},
+        { id: 'c4', title: 'Подписка на печатную периодику (газеты и журналы для старшего поколения)', correctZone: 2,
+          feedback: {
+              1: '❌ Не совсем так. Периодика важна для 25% аудитории, но она не формирует многоэкземплярное книжное ядро — ее оформляют точечно по подписке.',
+              2: '✅ Правильно! Пожилые читатели — четверть вашей аудитории (25%), но периодику не закупают в ядро фонда как книги — подписка оформляется точечно по заявкам.',
+              3: '❌ Ошибка. Пожилые читатели составляют четверть вашей аудитории, и для них бумажная пресса остается главным источником информации.'
+          }},
+        { id: 'c5', title: 'Учебные пособия по IT, программированию и графическому дизайну для студентов колледжей', correctZone: 2,
+          feedback: {
+              1: '❌ Ошибка. Полки заполнены на 94%, а IT-пособия устаревают за 2 года. У вас уже есть подписка на профильную ЭБС — лучше перевести спрос в цифровой формат, чем забивать стеллажи.',
+              2: '✅ В точку! Полки заполнены на 94%, а IT-книги быстро устаревают. Выгоднее продвигать уже оплаченную ЭБС для студентов, а в бумаге брать лишь базовые единичные экземпляры.',
+              3: '❌ Ошибка. Студенты колледжей — 30% ваших читателей. Полностью игнорировать их запросы нельзя, но закрывать их рациональнее через электронные ресурсы (ЭБС) и точечные закупки.'
+          }},
+        { id: 'c6', title: 'Краеведческая литература об истории города и района', correctZone: 2,
+          feedback: {
+              1: '❌ Неверно. Краеведение важно для муниципальной библиотеки, но в филиале со стеллажами, забитыми на 94%, закупать его в больших объемах нерационально — хватит 1–2 экземпляров.',
+              2: '✅ Верно! Формирование краеведческого фонда — обязательная задача муниципальной библиотеки, но в спальном районе с дефицитом места (94%) достаточно 1–2 экземпляров в читальный зал.',
+              3: '❌ Ошибка. Формирование краеведческого фонда — одна из базовых задач любой муниципальной библиотеки, полностью исключать это направление из профиля нельзя.'
+          }},
+        { id: 'c7', title: 'Узкоспециализированные научные монографии и атласы по клинической хирургии', correctZone: 3,
+          feedback: {
+              1: '❌ Ошибка. Это классическая ловушка спроса: 12 читателей не меняют тип библиотеки. Закупка дорогой научной литературы сделает фонд непрофильным и необращаемым.',
+              2: '❌ Ошибка. Научная медицина — задача медицинских и вузовских библиотек. Единичные запросы читателей здесь нужно закрывать через МБА (межбиблиотечный абонемент), а не включать в профиль.',
+              3: '✅ Браво, вы не попались в ловушку! 12 читателей не меняют миссию массовой библиотеки. Запросы на узкую научную медицину нужно закрывать через МБА, не тратя бюджет.'
+          }},
+        { id: 'c8', title: 'Многотомные универсальные бумажные энциклопедии и словари', correctZone: 3,
+          feedback: {
+              1: '❌ Ошибка. В фонде уже есть избыток таких изданий с низкой обращаемостью (0,2), а стеллажи заполнены на 94%. Это заморозит бюджет и место на полках.',
+              2: '❌ Ошибка. При критической нехватке места (94%) и низком спросе на уже имеющиеся тома (обращаемость 0,2) докупать тяжелые многотомники нецелесообразно.',
+              3: '✅ Верно! В фонде уже есть избыток таких изданий с низкой обращаемостью (0,2), а стеллажи заполнены на 94%. Отказ от закупки сбережет и деньги, и место.'
+          }},
+        { id: 'c9', title: 'Подарочные и академические собрания сочинений русских классиков XIX века', correctZone: 3,
+          feedback: {
+              1: '❌ Ошибка. По вводным данным классика в фонде уже в избытке и имеет низкую обращаемость (0,3). Новые закупки только усугубят затоваривание.',
+              2: '❌ Ошибка. Пока не проведено списание дублетов и не освобождено место на полках (заполненность 94%), докупать классику даже точечно нет смысла.',
+              3: '✅ Правильно! Классика в фонде уже в избытке и имеет низкую обращаемость (0,3). Новые закупки при заполненности полок на 94% только усугубят затоваривание.'
+          }},
+    ];
+
+    const borderColors = [
+        '#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6',
+        '#1abc9c', '#e67e22', '#34495e', '#ff6b6b'
+    ];
+
+    let placements = []; // { cardId, zone }
+    let finalShown = false;
+
+    const zoneContainers = {
+        1: document.getElementById('zoneItems1'),
+        2: document.getElementById('zoneItems2'),
+        3: document.getElementById('zoneItems3')
+    };
+    const cardGrid = document.getElementById('cardGrid');
+    const finalMessage = document.getElementById('finalMessage');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalContent = document.getElementById('modalContent');
+    const modalText = document.getElementById('modalText');
+    const modalClose = document.getElementById('modalClose');
+
+    function getFreeCards() {
+        const placedIds = placements.map(p => p.cardId);
+        return cardsData.filter(c => !placedIds.includes(c.id));
+    }
+
+    function renderCards() {
+        if (finalShown) return;
+        cardGrid.innerHTML = '';
+        cardGrid.style.display = 'grid';
+        finalMessage.style.display = 'none';
+        const free = getFreeCards();
+        free.forEach((card, index) => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.draggable = true;
+            div.dataset.id = card.id;
+            const color = borderColors[index % borderColors.length];
+            div.style.borderColor = color;
+            div.innerHTML = `<div>${card.title}</div>`;
+            div.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', card.id);
+                div.classList.add('dragging');
+            });
+            div.addEventListener('dragend', () => div.classList.remove('dragging'));
+            cardGrid.appendChild(div);
+        });
+    }
+
+    function renderZones() {
+        for (let z = 1; z <= 3; z++) {
+            const container = zoneContainers[z];
+            container.innerHTML = '';
+            const items = placements.filter(p => p.zone === z);
+            if (items.length === 0) {
+                container.innerHTML = '<div class="zone-empty">Перетащите сюда карточки</div>';
+            } else {
+                items.forEach(p => {
+                    const card = cardsData.find(c => c.id === p.cardId);
+                    if (!card) return;
+                    const item = document.createElement('div');
+                    item.className = 'zone-item';
+                    item.innerHTML = `
+                        <span style="flex:1;">${card.title}</span>
+                        <button class="remove-btn" data-id="${card.id}">✕</button>
+                    `;
+                    item.querySelector('.remove-btn').addEventListener('click', () => {
+                        removeCard(card.id);
+                    });
+                    container.appendChild(item);
+                });
+            }
+        }
+    }
+
+    function removeCard(id) {
+        placements = placements.filter(p => p.cardId !== id);
+        finalShown = false;
+        cardGrid.style.display = 'grid';
+        finalMessage.style.display = 'none';
+        renderZones();
+        renderCards();
+    }
+
+    function tryMoveCard(cardId, zone) {
+        const card = cardsData.find(c => c.id === cardId);
+        if (!card) return false;
+        if (card.correctZone === zone) {
+            placements = placements.filter(p => p.cardId !== cardId);
+            placements.push({ cardId, zone });
+            renderZones();
+            renderCards();
+            checkFinal();
+            return true;
+        }
+        return false;
+    }
+
+    function showFeedback(cardId, zone) {
+        const card = cardsData.find(c => c.id === cardId);
+        if (!card) return;
+        const text = card.feedback[zone];
+        const isCorrect = (card.correctZone === zone);
+        modalText.innerHTML = text;
+        modalContent.className = 'modal-content ' + (isCorrect ? 'modal-success' : 'modal-fail');
+        modalOverlay.classList.add('active');
+    }
+
+    function showFinalMessage() {
+        cardGrid.style.display = 'none';
+        finalMessage.style.display = 'block';
+        finalShown = true;
+    }
+
+    function checkFinal() {
+        const total = placements.length;
+        if (total === 9 && !finalShown) {
+            showFinalMessage();
+        }
+    }
+
+    // ---------- drag & drop ----------
+    document.querySelectorAll('.zone').forEach(el => {
+        el.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            el.classList.add('drag-over');
+        });
+        el.addEventListener('dragleave', () => {
+            el.classList.remove('drag-over');
+        });
+        el.addEventListener('drop', (e) => {
+            e.preventDefault();
+            el.classList.remove('drag-over');
+            const cardId = e.dataTransfer.getData('text/plain');
+            if (!cardId) return;
+            const zone = parseInt(el.dataset.zone);
+            tryMoveCard(cardId, zone);
+            showFeedback(cardId, zone);
+        });
+    });
+
+    modalClose.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+    });
+    window.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) modalOverlay.classList.remove('active');
+    });
+
+    // ---------- инициализация ----------
+    renderCards();
+    renderZones();
+</script>
+</body>
+</html>
