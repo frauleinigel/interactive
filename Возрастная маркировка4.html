@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: возрастная маркировка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f2f5;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+            padding: 30px 25px;
+            border: 1px solid #e4e7eb;
+        }
+        .title {
+            color: #b30000;
+            font-weight: bold;
+            font-size: 1.25em;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .image-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .image-wrapper img {
+            width: 100px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .description {
+            color: #1a3a7a;
+            font-weight: bold;
+            font-size: 0.95em;
+            line-height: 1.7;
+            text-align: justify;
+            margin-bottom: 25px;
+        }
+
+        .buttons-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .btn-option {
+            background: linear-gradient(145deg, #ffffff, #f2f4f8);
+            border: 3px solid #2b5f8a;
+            color: #1a3a7a;
+            font-weight: 700;
+            font-size: 1em;
+            padding: 12px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            flex: 1 1 calc(33.333% - 14px);
+            min-width: 130px;
+            max-width: 200px;
+            transition: all 0.2s ease;
+            text-align: center;
+            box-shadow: 0 6px 0 #1a3a7a, 0 8px 16px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.5px;
+            font-family: 'Segoe UI', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-option::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .btn-option:hover:not(:disabled) {
+            background: linear-gradient(145deg, #f3e8ff, #e1d4f0);
+            border-color: #9c27b0;
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #9c27b0, 0 12px 24px rgba(156, 39, 176, 0.25);
+        }
+        .btn-option:hover:not(:disabled)::after {
+            opacity: 1;
+        }
+        .btn-option:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #1a3a7a, 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: 0 3px 0 #aaaaaa, 0 4px 8px rgba(0, 0, 0, 0.05);
+            transform: translateY(3px);
+            border-color: #cccccc;
+            background: #f0f0f0;
+        }
+        .btn-option.correct {
+            background: linear-gradient(145deg, #c8f0c8, #a8e6a8);
+            border-color: #2e7d32;
+            color: #1b5e20;
+            box-shadow: 0 6px 0 #2e7d32, 0 8px 16px rgba(46, 125, 50, 0.3);
+        }
+        .btn-option.incorrect {
+            background: linear-gradient(145deg, #fcc8c8, #f5a0a0);
+            border-color: #c62828;
+            color: #b71c1c;
+            box-shadow: 0 6px 0 #c62828, 0 8px 16px rgba(198, 40, 40, 0.3);
+        }
+        .btn-option.correct:hover:not(:disabled),
+        .btn-option.incorrect:hover:not(:disabled) {
+            transform: none;
+            box-shadow: 0 6px 0 currentColor, 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .reset-wrapper {
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-reset {
+            display: none;
+            background: #f5a623;
+            border: 3px solid #c47d0a;
+            color: #2a1a00;
+            font-weight: bold;
+            font-size: 0.8em;
+            padding: 8px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #c47d0a, 0 6px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s;
+            font-family: 'Segoe UI', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .btn-reset:hover {
+            background: #ffb82e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #c47d0a, 0 10px 20px rgba(245, 166, 35, 0.3);
+        }
+        .btn-reset:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #c47d0a, 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-reset.visible {
+            display: inline-block;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #ffffff;
+            border: 3px solid #2b5f8a;
+            max-width: 500px;
+            width: 90%;
+            padding: 30px 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            color: #1a1a2e;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 16px;
+            font-size: 2.2em;
+            font-weight: 300;
+            color: #888;
+            cursor: pointer;
+            line-height: 1;
+            background: none;
+            border: none;
+            transition: color 0.2s, transform 0.2s;
+        }
+        .modal-close:hover {
+            color: #e94560;
+            transform: rotate(90deg);
+        }
+        .modal-text {
+            font-size: 1.1em;
+            line-height: 1.7;
+            margin: 8px 0 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="title">Книга 4. Социальная драма о трудных подростках (дар читателя, обложка без знака)</div>
+
+    <div class="image-wrapper">
+        <img src="https://www.cultmanager.ru/images/Vibecoding/image-4.jpeg" alt="Социальная драма">
+    </div>
+
+    <div class="description">
+        Современный реалистичный роман о том, как компания подростков попадает в зависимость от алкоголя и запрещённых веществ. Автор подробно показывает разрушение здоровья героев, конфликты с полицией и тяжёлые последствия зависимости, чтобы оттолкнуть читателя от пагубных привычек. Нецензурной брани и призывов к употреблению в книге нет.
+    </div>
+
+    <div class="buttons-grid" id="buttonsContainer">
+        <button class="btn-option" data-feedback="Грубая ошибка. Тема алкогольной и наркотической зависимости полностью исключена для младших возрастов.">0+</button>
+        <button class="btn-option" data-feedback="Неверно. В категории «6+» запрещены любые упоминания наркотиков и алкоголя.">6+</button>
+        <button class="btn-option" data-feedback="Недостаточно. В «12+» допускается только беглое упоминание без демонстрации, а здесь сюжет строится вокруг зависимости и показа её последствий.">12+</button>
+        <button class="btn-option" data-feedback="Так точно! Именно для 16+ закон прямо допускает сюжеты о вреде наркотиков и алкоголя с демонстрацией последствий (при условии, что в тексте нет побуждения к их употреблению и нецензурной брани).">16+</button>
+        <button class="btn-option" data-feedback="Перестраховка. Знак «18+» ставится, если книга побуждает к употреблению наркотиков или оправдывает опасное поведение. Антинаркотический сюжет с показом последствий относится к «16+».">18+</button>
+        <button class="btn-option" data-feedback="Ошибка. Это художественная книга, ей обязательно нужен возрастной знак.">Знак не требуется</button>
+    </div>
+
+    <div class="reset-wrapper">
+        <button class="btn-reset" id="resetButton">Заново</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <p class="modal-text" id="modalText"></p>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const buttons = document.querySelectorAll('.btn-option');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalText = document.getElementById('modalText');
+        const modalClose = document.getElementById('modalClose');
+        const resetBtn = document.getElementById('resetButton');
+        // Правильный ответ – кнопка с текстом "16+"
+        const correctButton = Array.from(buttons).find(btn => btn.textContent.trim() === '16+');
+        let firstChoiceMade = false;
+
+        function openModal(text) {
+            modalText.textContent = text;
+            modalOverlay.classList.add('active');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+        }
+
+        function showResetButton() {
+            if (!firstChoiceMade) {
+                firstChoiceMade = true;
+                resetBtn.classList.add('visible');
+            }
+        }
+
+        function disableAllButtons() {
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        function resetAllButtons() {
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect');
+            });
+        }
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.disabled) return;
+
+                const feedback = this.dataset.feedback;
+                openModal(feedback);
+
+                const isCorrect = (this === correctButton);
+                if (isCorrect) {
+                    this.classList.add('correct');
+                } else {
+                    this.classList.add('incorrect');
+                }
+
+                disableAllButtons();
+                showResetButton();
+            });
+        });
+
+        modalClose.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
+        });
+
+        function resetProgress() {
+            closeModal();
+            resetAllButtons();
+            resetBtn.classList.remove('visible');
+            firstChoiceMade = false;
+        }
+
+        resetBtn.addEventListener('click', resetProgress);
+    })();
+</script>
+
+</body>
+</html>
