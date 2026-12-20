@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: ситуация в библиотеке</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background: #f4f6f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+        .trainer {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            padding: 10px 25px 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+            position: relative;
+        }
+
+        .rainbow-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px 0;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00cc44, #0099ff, #6633ff, #ff00ff);
+            background-size: 400% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbowMove 6s ease infinite;
+        }
+        @keyframes rainbowMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .image-wrapper {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .image-wrapper img {
+            max-width: 100%;
+            max-height: 800px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            object-fit: contain;
+            background: #f0f0f0;
+        }
+
+        .description {
+            background: white;
+            color: #1e1e1e;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            padding: 16px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid #eaeef2;
+        }
+
+        .question {
+            font-weight: 700;
+            color: #8b0000;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            padding-left: 4px;
+        }
+
+        .cards {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .card {
+            width: 100%;
+            background: white;
+            border: 3px solid;
+            border-radius: 16px;
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s, opacity 0.2s, filter 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            font-size: 0.98rem;
+            line-height: 1.4;
+            color: #1e1e1e;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+        }
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-a { border-color: #2a7de1; }
+        .card-b { border-color: #28a745; }
+        .card-c { border-color: #e67e22; }
+
+        .card-wrong {
+            background: #d32f2f !important;
+            color: #ffffff !important;
+            border-color: #b71c1c !important;
+            cursor: default;
+            pointer-events: none;
+            font-weight: 600;
+        }
+        .card-correct {
+            background: #2e7d32 !important;
+            color: #ffffff !important;
+            border-color: #1b5e20 !important;
+            cursor: default;
+            pointer-events: none;
+            font-weight: 600;
+        }
+        .card-dim {
+            opacity: 0.4;
+            filter: grayscale(0.6);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .bottom-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 8px;
+        }
+        .btn-restart {
+            background: #f5c842;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 28px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e1e1e;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn-restart:hover {
+            background: #f0b800;
+            transform: scale(1.02);
+        }
+        .btn-restart:active {
+            transform: scale(0.96);
+        }
+
+        .extra-btn {
+            border: none;
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .extra-btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-forward, .btn-next-fixed {
+            background: #00c853;
+            color: white;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 14px rgba(0, 200, 83, 0.4);
+            border: none;
+            border-radius: 40px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+        .btn-forward:hover, .btn-next-fixed:hover {
+            background: #00a843;
+            box-shadow: 0 6px 20px rgba(0, 200, 83, 0.6);
+            transform: scale(1.02);
+        }
+        .btn-forward:active, .btn-next-fixed:active {
+            transform: scale(0.96);
+        }
+
+        .btn-done {
+            background: #8e44ad;
+            color: white;
+        }
+        .btn-done:hover {
+            background: #7d3c98;
+        }
+
+        .done-message {
+            font-weight: 700;
+            color: #1e7e34;
+            font-size: 1.1rem;
+            background: #e8f8f0;
+            padding: 8px 18px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .btn-sky {
+            background: #00bcd4;
+            color: white;
+        }
+        .btn-sky:hover {
+            background: #00a0b4;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 24px;
+            max-width: 520px;
+            width: 90%;
+            padding: 28px 24px 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            font-size: 1.6rem;
+            font-weight: 300;
+            line-height: 1;
+            color: #555;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0 6px;
+            transition: color 0.2s;
+        }
+        .modal-close:hover {
+            color: #111;
+        }
+        .modal-content {
+            font-size: 1.05rem;
+            color: #1e1e1e;
+            margin: 10px 0 18px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .modal-btn {
+            border: none;
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .modal-btn:active {
+            transform: scale(0.96);
+        }
+        .btn-back {
+            background: #8e44ad;
+            color: white;
+        }
+        .btn-back:hover {
+            background: #7d3c98;
+        }
+        .btn-restart-modal {
+            background: #f5c842;
+            color: #1e1e1e;
+        }
+        .btn-restart-modal:hover {
+            background: #f0b800;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .trainer { padding: 10px 15px 20px; }
+            .rainbow-title { font-size: 1.6rem; }
+            .card { font-size: 0.95rem; }
+            .btn-forward, .btn-next-fixed {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="trainer" id="trainerApp">
+    <div class="rainbow-title" id="situationTitle">Ситуация №3</div>
+
+    <!-- Картинка -->
+    <div class="image-wrapper">
+        <img src="https://www.cultmanager.ru/images/Vibecoding/image---2026-12-20T154623.664.jpeg" alt="Фото библиотеки" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22 viewBox=%220 0 300 200%22%3E%3Crect fill=%22%23e0e5e8%22 width=%22300%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23555%22 font-size=%2214%22%3EИзображение библиотеки%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <!-- Описание -->
+    <div class="description">
+        В массовой библиотеке сразу вдоль прохода от входной двери поставили тёмные стеллажи со сложной справочной и научно-популярной литературой, а яркие ряды с художественной прозой разместили дальше по залу. Посетители проходят мимо справочников не глядя, устремляясь к художественным полкам, а научпоп простаивает без движения.
+    </div>
+
+    <!-- Блок вопроса и карточек -->
+    <div id="stepContent">
+        <div class="question" id="questionText">Шаг 1. Оцените расстановку</div>
+        <div class="cards" id="cardsContainer">
+            <!-- карточки вставляются динамически -->
+        </div>
+    </div>
+
+    <!-- Нижняя панель -->
+    <div class="bottom-panel" id="bottomPanel">
+        <button class="btn-restart hidden" id="restartBtn">Начать заново</button>
+        <div id="extraArea" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;"></div>
+    </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <div class="modal-content" id="modalContent"></div>
+        <div class="modal-actions" id="modalActions"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- Данные тренажёра (ситуация №3) ----------
+        const steps = [
+            {
+                question: 'Шаг 1. Оцените расстановку',
+                cards: [
+                    { 
+                        text: 'Ошибочно выстроен маршрут читателя: художественную литературу, которую берут импульсивно, убрали дальше, а отраслевую поставили первой на проходе.',
+                        correct: true,
+                        feedback: 'Точно! Читатель, пришедший за конкретной справочной книгой, по пути охотно захватит художественную новинку, но наоборот это почти не работает.',
+                        cssClass: 'card-a'
+                    },
+                    { 
+                        text: 'Сложные справочники и энциклопедии расставлены по ББК вместо расстановки по цвету обложек.',
+                        correct: false,
+                        feedback: 'Ошибка. Отраслевую и справочную литературу как раз нужно расставлять по семантическому принципу (ББК/УДК).',
+                        cssClass: 'card-b'
+                    },
+                    { 
+                        text: 'Научно-популярную литературу в массовой библиотеке вообще не нужно выставлять в открытый доступ.',
+                        correct: false,
+                        feedback: 'Неверно. Научпоп востребован в открытом доступе, если правильно организовать к нему маршрут и визуальную подачу.',
+                        cssClass: 'card-c'
+                    }
+                ]
+            },
+            {
+                question: 'Шаг 2. Что надо сделать, чтобы исправить навигацию и поднять спрос?',
+                cards: [
+                    { 
+                        text: 'Поменять зоны местами: пустить основной проход от двери вдоль художественной литературы, научпоп разместить дальше по ходу движения, а лучшие новинки выделить на мобильном «книжном острове» в зоне отдыха.',
+                        correct: true,
+                        feedback: 'Браво! Вы выстроили правильный покупательский маршрут по залу и добавили тематическую точку притяжения в зоне отдыха.',
+                        cssClass: 'card-a'
+                    },
+                    { 
+                        text: 'Расставить все справочники и энциклопедии обложкой вперёд вдоль входной двери, а художественную литературу сложить стопками на нижних полках.',
+                        correct: false,
+                        feedback: 'Неверно. Справочники удобнее искать по корешкам (по автору и названию), а художественную литературу нельзя прятать на нижние полки.',
+                        cssClass: 'card-b'
+                    },
+                    { 
+                        text: 'Перегородить проход к художественным стеллажам, чтобы посетители были вынуждены останавливаться у справочников.',
+                        correct: false,
+                        feedback: 'Плохая идея. Искусственные барьеры только раздражают читателей и нарушают принцип рациональности пространства.',
+                        cssClass: 'card-c'
+                    }
+                ]
+            }
+        ];
+
+        // ---------- Состояние шагов ----------
+        const stepStates = steps.map(() => ({
+            locked: false,
+            correct: false,
+            wrong: false,
+            selectedCardIndex: null,
+            wrongModalClosed: false
+        }));
+
+        let currentStepIndex = 0;
+        let hasStarted = false;
+        let stepAnsweredCorrectly = false;
+
+        const questionEl = document.getElementById('questionText');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalContent = document.getElementById('modalContent');
+        const modalActions = document.getElementById('modalActions');
+        const modalClose = document.getElementById('modalClose');
+        const restartBtn = document.getElementById('restartBtn');
+        const extraArea = document.getElementById('extraArea');
+
+        // ---------- Функции ----------
+        function applyStepState(stepIndex) {
+            const state = stepStates[stepIndex];
+            const cards = cardsContainer.querySelectorAll('.card');
+            if (state.locked) {
+                cardsContainer.classList.add('cards-blocked');
+                cards.forEach((card, idx) => {
+                    if (idx === state.selectedCardIndex) {
+                        if (state.correct) card.classList.add('card-correct');
+                        if (state.wrong) card.classList.add('card-wrong');
+                    } else {
+                        card.classList.add('card-dim');
+                    }
+                });
+            } else {
+                cardsContainer.classList.remove('cards-blocked');
+                cards.forEach(card => card.classList.remove('card-correct', 'card-wrong', 'card-dim'));
+            }
+        }
+
+        function renderStep(stepIndex) {
+            const step = steps[stepIndex];
+            questionEl.textContent = step.question;
+            cardsContainer.innerHTML = '';
+            cardsContainer.classList.remove('cards-blocked');
+            step.cards.forEach((card, idx) => {
+                const div = document.createElement('div');
+                div.className = `card ${card.cssClass}`;
+                div.textContent = card.text;
+                div.dataset.index = idx;
+                div.dataset.correct = card.correct ? 'true' : 'false';
+                div.addEventListener('click', onCardClick);
+                cardsContainer.appendChild(div);
+            });
+            applyStepState(stepIndex);
+            stepAnsweredCorrectly = false;
+            updateRestartBtnVisibility();
+            updateExtraArea();
+        }
+
+        function updateRestartBtnVisibility() {
+            const show = hasStarted && !(currentStepIndex === 1 && stepAnsweredCorrectly);
+            restartBtn.classList.toggle('hidden', !show);
+        }
+
+        function lockStep(stepIndex, cardElement, correct) {
+            const state = stepStates[stepIndex];
+            state.locked = true;
+            state.correct = correct;
+            state.wrong = !correct;
+            state.selectedCardIndex = parseInt(cardElement.dataset.index);
+            state.wrongModalClosed = false;
+            applyStepState(stepIndex);
+        }
+
+        function unlockStep(stepIndex) {
+            const state = stepStates[stepIndex];
+            state.locked = false;
+            state.correct = false;
+            state.wrong = false;
+            state.selectedCardIndex = null;
+            state.wrongModalClosed = false;
+            renderStep(stepIndex);
+        }
+
+        function updateExtraArea() {
+            extraArea.innerHTML = '';
+            const state = stepStates[currentStepIndex];
+
+            if (stepAnsweredCorrectly) {
+                if (currentStepIndex === 0) {
+                    const btn = document.createElement('button');
+                    btn.className = 'extra-btn btn-next-fixed';
+                    btn.textContent = 'Перейти к шагу 2';
+                    btn.addEventListener('click', goToNextStep);
+                    extraArea.appendChild(btn);
+                } else if (currentStepIndex === 1) {
+                    const msg = document.createElement('span');
+                    msg.className = 'done-message';
+                    msg.textContent = 'Так держать! Вы решили ситуацию!';
+                    extraArea.appendChild(msg);
+                    const btnRestartAll = document.createElement('button');
+                    btnRestartAll.className = 'extra-btn btn-restart';
+                    btnRestartAll.textContent = 'Разобрать ситуацию заново';
+                    btnRestartAll.addEventListener('click', resetTrainer);
+                    extraArea.appendChild(btnRestartAll);
+                }
+            }
+
+            if (currentStepIndex === 1 && state.wrong && state.wrongModalClosed) {
+                const btnChange = document.createElement('button');
+                btnChange.className = 'extra-btn btn-sky';
+                btnChange.textContent = 'Изменить выбор на шаге 2';
+                btnChange.addEventListener('click', function() {
+                    unlockStep(1);
+                    stepAnsweredCorrectly = false;
+                    updateExtraArea();
+                    updateRestartBtnVisibility();
+                });
+                extraArea.appendChild(btnChange);
+            }
+        }
+
+        function goToNextStep() {
+            if (currentStepIndex === 0) {
+                currentStepIndex = 1;
+                renderStep(1);
+                modalOverlay.classList.remove('active');
+            }
+        }
+
+        function goToStep1() {
+            currentStepIndex = 0;
+            renderStep(0);
+            modalOverlay.classList.remove('active');
+        }
+
+        function resetTrainer() {
+            hasStarted = false;
+            stepStates.forEach((_, idx) => {
+                stepStates[idx] = { locked: false, correct: false, wrong: false, selectedCardIndex: null, wrongModalClosed: false };
+            });
+            currentStepIndex = 0;
+            renderStep(0);
+            modalOverlay.classList.remove('active');
+            extraArea.innerHTML = '';
+            stepAnsweredCorrectly = false;
+            restartBtn.classList.add('hidden');
+        }
+
+        function closeModalAndUpdate() {
+            modalOverlay.classList.remove('active');
+            const state = stepStates[currentStepIndex];
+            if (currentStepIndex === 1 && state.wrong) {
+                state.wrongModalClosed = true;
+            }
+            updateExtraArea();
+            updateRestartBtnVisibility();
+        }
+
+        // ---------- Обработчик клика по карточке ----------
+        function onCardClick(e) {
+            if (cardsContainer.classList.contains('cards-blocked')) return;
+
+            if (!hasStarted) {
+                hasStarted = true;
+                updateRestartBtnVisibility();
+            }
+
+            const card = e.currentTarget;
+            const isCorrect = card.dataset.correct === 'true';
+            const step = steps[currentStepIndex];
+            const idx = parseInt(card.dataset.index);
+            const cardData = step.cards[idx];
+            const feedback = cardData.feedback;
+
+            modalContent.textContent = feedback;
+            modalActions.innerHTML = '';
+
+            if (isCorrect) {
+                stepAnsweredCorrectly = true;
+                lockStep(currentStepIndex, card, true);
+                updateExtraArea();
+                updateRestartBtnVisibility();
+
+                if (currentStepIndex === 0) {
+                    const btnForward = document.createElement('button');
+                    btnForward.className = 'modal-btn btn-forward';
+                    btnForward.textContent = 'Перейти к шагу 2';
+                    btnForward.addEventListener('click', function() {
+                        goToNextStep();
+                        modalOverlay.classList.remove('active');
+                    });
+                    modalActions.appendChild(btnForward);
+                } else {
+                    const msg = document.createElement('div');
+                    msg.style.fontWeight = '700';
+                    msg.style.color = '#1e7e34';
+                    msg.style.fontSize = '1.1rem';
+                    msg.style.marginBottom = '8px';
+                    msg.textContent = 'Так держать! Вы решили ситуацию!';
+                    modalActions.appendChild(msg);
+
+                    const btnRestartAll = document.createElement('button');
+                    btnRestartAll.className = 'modal-btn btn-restart-modal';
+                    btnRestartAll.textContent = 'Разобрать ситуацию заново';
+                    btnRestartAll.addEventListener('click', function() {
+                        resetTrainer();
+                        modalOverlay.classList.remove('active');
+                    });
+                    modalActions.appendChild(btnRestartAll);
+                }
+            } else {
+                lockStep(currentStepIndex, card, false);
+                stepAnsweredCorrectly = false;
+                updateExtraArea();
+                updateRestartBtnVisibility();
+
+                if (currentStepIndex === 0) {
+                    const btnBack = document.createElement('button');
+                    btnBack.className = 'modal-btn btn-back';
+                    btnBack.textContent = 'Вернуться назад';
+                    btnBack.addEventListener('click', function() {
+                        closeModalAndUpdate();
+                    });
+                    modalActions.appendChild(btnBack);
+                } else {
+                    const btnBack = document.createElement('button');
+                    btnBack.className = 'modal-btn btn-back';
+                    btnBack.textContent = 'Вернуться назад';
+                    btnBack.addEventListener('click', function() {
+                        closeModalAndUpdate();
+                    });
+                    modalActions.appendChild(btnBack);
+
+                    const btnToStep1 = document.createElement('button');
+                    btnToStep1.className = 'modal-btn btn-restart-modal';
+                    btnToStep1.textContent = 'Вернуться к шагу 1';
+                    btnToStep1.addEventListener('click', function() {
+                        goToStep1();
+                        modalOverlay.classList.remove('active');
+                    });
+                    modalActions.appendChild(btnToStep1);
+                }
+            }
+
+            modalOverlay.classList.add('active');
+        }
+
+        // ---------- Закрытие модалки крестиком или по оверлею ----------
+        modalClose.addEventListener('click', closeModalAndUpdate);
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                closeModalAndUpdate();
+            }
+        });
+
+        // ---------- Кнопка "Начать заново" (сброс всего) ----------
+        restartBtn.addEventListener('click', resetTrainer);
+
+        // ---------- Инициализация ----------
+        renderStep(0);
+    })();
+</script>
+</body>
+</html>
