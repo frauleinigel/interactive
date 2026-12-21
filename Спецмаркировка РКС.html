@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр РКС</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 14px 10px;
+        }
+
+        #app {
+            max-width: 860px;
+            width: 100%;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+            padding: 14px 14px 18px;
+        }
+
+        /* ——— инструкция ——— */
+        #instruction {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a4b7a;
+            line-height: 1.5;
+            margin-bottom: 14px;
+            padding: 0 2px;
+        }
+
+        /* ——— завершённые пары ——— */
+        #completed-pairs {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+        #completed-pairs:empty {
+            display: none;
+        }
+        .completed-pair {
+            background: #e5f5e9;
+            border-left: 3px solid #2a9d6e;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #1a3a2e;
+            animation: fadeIn 0.3s ease;
+        }
+        .completed-pair .pair-label {
+            font-weight: 600;
+            color: #1a6a4a;
+            font-size: 10.5px;
+            background: #cbe8d4;
+            padding: 0 8px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 3px;
+        }
+        .completed-pair .pair-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .completed-pair .pair-texts .text-item {
+            font-size: 12px;
+        }
+        .completed-pair .feedback-note {
+            font-size: 11px;
+            color: #1a6a4a;
+            background: #d4eddd;
+            border-radius: 5px;
+            padding: 3px 8px;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+        .completed-pair .feedback-note::before {
+            content: '✓ ';
+            font-weight: 700;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ——— игровая зона (всегда две колонки) ——— */
+        #game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        #game-area.hidden {
+            display: none;
+        }
+
+        #left-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #left-card {
+            background: #f8fbff;
+            border: 2px solid #dce6f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: default;
+            user-select: none;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #0b2b44;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+        }
+        #left-card.active {
+            border-color: #2a7ad8;
+            background: #f0f6ff;
+        }
+        #left-card .hint {
+            font-size: 11px;
+            color: #8aa6c0;
+            margin-top: 6px;
+            border-top: 1px dashed #dce6f0;
+            padding-top: 5px;
+        }
+
+        #right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .right-card {
+            background: white;
+            border: 2px solid #e6edf4;
+            border-radius: 9px;
+            padding: 7px 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, background 0.2s, transform 0.1s;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #1a3a5a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+        .right-card:hover:not(.matched):not(.disabled) {
+            border-color: #8aaac8;
+            background: #fafcff;
+            transform: translateY(-1px);
+        }
+        .right-card.selected {
+            border-color: #2a7ad8;
+            background: #edf4fe;
+        }
+        .right-card.correct {
+            border-color: #2a9d6e;
+            background: #e5f5e9;
+            opacity: 0.7;
+            pointer-events: none;
+            transform: scale(0.97);
+        }
+        .right-card.wrong {
+            border-color: #d94a4a;
+            background: #fde8e8;
+            animation: shake 0.3s ease;
+        }
+        .right-card.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-5px);
+            }
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* ——— обратная связь (только для ошибок) ——— */
+        #feedback-area {
+            margin-top: 10px;
+            min-height: 30px;
+        }
+        #feedback-message {
+            background: #f2f6fa;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #1a3a5a;
+            border: 1px solid #e6edf4;
+        }
+        #feedback-message.error {
+            background: #fde8e8;
+            border-color: #f0c8c8;
+            color: #8a2a2a;
+        }
+        #feedback-message:empty {
+            display: none;
+        }
+
+        /* ——— прогресс и сброс ——— */
+        #progress-wrap {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        #progress-bar-bg {
+            flex: 1;
+            height: 5px;
+            background: #e6edf4;
+            border-radius: 40px;
+            overflow: hidden;
+            min-width: 50px;
+        }
+        #progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2a9d6e, #3bbf8a);
+            border-radius: 40px;
+            transition: width 0.35s ease;
+        }
+        #progress-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #4a6a85;
+            white-space: nowrap;
+        }
+
+        #reset-btn {
+            background: #f5c842;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a3a5a;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            box-shadow: 0 2px 8px rgba(245, 200, 66, 0.3);
+        }
+        #reset-btn:hover {
+            background: #f0bc30;
+            transform: scale(1.02);
+        }
+        #reset-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ——— адаптация (только размеры, колонки не ломаются) ——— */
+        @media (max-width: 600px) {
+            #app {
+                padding: 10px 8px 14px;
+            }
+            #instruction {
+                font-size: 14px;
+            }
+            #left-card {
+                padding: 7px 10px;
+                font-size: 11.5px;
+            }
+            .right-card {
+                padding: 6px 8px;
+                font-size: 11.5px;
+            }
+            .completed-pair {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+            #feedback-message {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+            #reset-btn {
+                padding: 6px 20px;
+                font-size: 14px;
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+
+        <!-- инструкция -->
+        <div id="instruction">Прочитайте текст на карточке слева и выберите для нее верное действие справа. Под каждую новую карточку аналогично выбирайте действие. В конце у вас получится пять пар.</div>
+
+        <!-- завершённые пары -->
+        <div id="completed-pairs"></div>
+
+        <!-- игровое поле (скрывается после завершения) -->
+        <div id="game-area">
+            <div id="left-column">
+                <div id="left-card" class="card active">
+                    <div id="left-text"></div>
+                    <div class="hint">← выберите действие</div>
+                </div>
+            </div>
+            <div id="right-column">
+                <div id="right-cards-container"></div>
+            </div>
+        </div>
+
+        <!-- обратная связь (только для ошибок) -->
+        <div id="feedback-area">
+            <div id="feedback-message"></div>
+        </div>
+
+        <!-- прогресс и сброс -->
+        <div id="progress-wrap">
+            <div id="progress-bar-bg">
+                <div id="progress-bar-fill"></div>
+            </div>
+            <span id="progress-label">0 из 5</span>
+            <button id="reset-btn">↻ Начать заново</button>
+        </div>
+
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // --- данные (пара 2 заменена по запросу) ---
+            const PAIRS = [{
+                id: 1,
+                left: 'Пришла пора плановой ежемесячной сверки фонда или в отдел обработки поступила новая коробка книг от поставщика.',
+                right: 'Зайти на официальный сайт РКС и скачать актуальную версию Перечня произведений в формате таблицы или PDF.',
+                feedback: 'Сверку начинают со скачивания свежего файла на сайте РКС — перечень регулярно пополняется.'
+            }, {
+                id: 2,
+                left: 'В новой партии поступило свежое переиздание романа 1975 года, в сюжете которого упоминаются наркотические вещества (при этом в Перечне РКС его нет).',
+                right: 'Не наносить специальную антинаркотическую маркировку — закон касается только произведений, впервые обнародованных с 1 августа 1990 года и включённых в Перечень РКС.',
+                feedback: 'Точно! Дата первого обнародования (до 1 августа 1990 года) и отсутствие произведения в Перечне РКС освобождают классику и советские произведения от спецмаркировки по 224-ФЗ.'
+            }, {
+                id: 3,
+                left: 'Нужно быстро проверить весь текущий электронный каталог библиотеки (тысячи записей) по обновлённому списку РКС.',
+                right: 'Загрузить файл перечня в АБИС и запустить модуль пакетного поиска совпадений по автору и заглавию.',
+                feedback: 'Пакетная сверка в АБИС экономит часы ручной работы и показывает, в каком отделе стоят книги.'
+            }, {
+                id: 4,
+                left: 'Книга 2004 года издания найдена в Перечне РКС, но при осмотре выяснилось, что издатель не нанёс предупреждающий знак.',
+                right: 'Наклеить стикер (или поставить штамп) с утверждённым предупредительным текстом и внести отметку в электронный каталог.',
+                feedback: 'Если маркировку не нанёс издатель, это делает библиотекарь, фиксируя статус в АБИС.'
+            }, {
+                id: 5,
+                left: 'Пришла небольшая посылка из 15 новинок в сельский филиал, где нет автоматизированной библиотечной системы (АБИС).',
+                right: 'Открыть скачанный файл Перечня РКС на компьютере и проверить фамилии авторов через быстрый поиск Ctrl + F.',
+                feedback: 'Для небольших партий или библиотек без АБИС Ctrl + F — самый быстрый способ проверки.'
+            }];
+
+            // --- состояние ---
+            let state = {};
+
+            // --- DOM ---
+            const leftText = document.getElementById('left-text');
+            const leftCard = document.getElementById('left-card');
+            const hint = leftCard.querySelector('.hint');
+            const gameArea = document.getElementById('game-area');
+            const rightContainer = document.getElementById('right-cards-container');
+            const completedContainer = document.getElementById('completed-pairs');
+            const feedbackEl = document.getElementById('feedback-message');
+            const progressFill = document.getElementById('progress-bar-fill');
+            const progressLabel = document.getElementById('progress-label');
+            const resetBtn = document.getElementById('reset-btn');
+
+            // --- утилиты ---
+            const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+            // --- инициализация ---
+            function initState() {
+                state = {
+                    order: PAIRS.map((_, idx) => idx),
+                    currentIndex: 0,
+                    matchedIds: [],
+                    rightPool: PAIRS.map(p => ({ id: p.id, text: p.right })),
+                    completed: false
+                };
+                shuffle(state.rightPool);
+            }
+
+            // --- рендер ---
+            function render() {
+                if (state.completed) {
+                    // скрываем игровую зону, не оставляем пустых блоков
+                    gameArea.classList.add('hidden');
+                    return;
+                }
+                gameArea.classList.remove('hidden');
+
+                const idx = state.order[state.currentIndex];
+                const pair = PAIRS[idx];
+                leftText.textContent = pair.left;
+                leftCard.className = 'card active';
+                hint.textContent = '← выберите действие';
+
+                rightContainer.innerHTML = '';
+                state.rightPool.forEach((item, i) => {
+                    const card = document.createElement('div');
+                    card.className = 'right-card';
+                    card.dataset.id = item.id;
+                    card.textContent = item.text;
+                    card.addEventListener('click', onRightClick);
+                    rightContainer.appendChild(card);
+                });
+            }
+
+            // --- клик по правой карточке ---
+            async function onRightClick(e) {
+                if (state.completed) return;
+                const card = e.currentTarget;
+
+                if (card.classList.contains('correct') || card.classList.contains('wrong') || card.classList.contains(
+                        'disabled')) return;
+
+                document.querySelectorAll('.right-card.wrong').forEach(el => el.classList.remove('wrong'));
+
+                card.classList.add('selected');
+
+                const rightId = parseInt(card.dataset.id);
+                const idx = state.order[state.currentIndex];
+                const correctId = PAIRS[idx].id;
+
+                await sleep(70);
+
+                if (rightId === correctId) {
+                    card.classList.remove('selected');
+                    card.classList.add('correct');
+
+                    const pair = PAIRS[idx];
+
+                    feedbackEl.textContent = '';
+                    feedbackEl.className = '';
+
+                    const div = document.createElement('div');
+                    div.className = 'completed-pair';
+                    div.innerHTML = `
+                        <span class="pair-label">Пара ${pair.id}</span>
+                        <div class="pair-texts">
+                            <div class="text-item">${pair.left}</div>
+                            <div class="text-item">→ ${pair.right}</div>
+                        </div>
+                        <div class="feedback-note">${pair.feedback}</div>
+                    `;
+                    completedContainer.appendChild(div);
+                    div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                    const poolIdx = state.rightPool.findIndex(item => item.id === rightId);
+                    if (poolIdx !== -1) state.rightPool.splice(poolIdx, 1);
+
+                    state.matchedIds.push(correctId);
+                    updateProgress();
+
+                    state.currentIndex++;
+                    if (state.currentIndex >= PAIRS.length) {
+                        state.completed = true;
+                        render(); // скроет game-area
+                        feedbackEl.textContent = '';
+                        feedbackEl.className = '';
+                        return;
+                    }
+
+                    await sleep(350);
+                    render();
+
+                } else {
+                    card.classList.remove('selected');
+                    card.classList.add('wrong');
+                    feedbackEl.textContent = '❌ Неверно, выберите другой вариант.';
+                    feedbackEl.className = 'error';
+
+                    await sleep(300);
+                    card.classList.remove('wrong');
+                }
+            }
+
+            function updateProgress() {
+                const done = state.matchedIds.length;
+                const total = PAIRS.length;
+                progressFill.style.width = (done / total * 100) + '%';
+                progressLabel.textContent = done + ' из ' + total;
+            }
+
+            // --- сброс ---
+            function resetGame() {
+                initState();
+                completedContainer.innerHTML = '';
+                feedbackEl.textContent = '';
+                feedbackEl.className = '';
+                gameArea.classList.remove('hidden');
+                render();
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            resetBtn.addEventListener('click', resetGame);
+
+            // клик по левой карточке — просто снимает выделение с правых
+            leftCard.addEventListener('click', function() {
+                if (state.completed) return;
+                document.querySelectorAll('.right-card.selected').forEach(el => el.classList.remove('selected'));
+            });
+
+            // старт
+            initState();
+            render();
+            updateProgress();
+        })();
+    </script>
+</body>
+</html>
