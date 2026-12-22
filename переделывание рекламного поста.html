@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: безопасный пост</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f2f5;
+      padding: 16px;
+      color: #1e1e1e;
+    }
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      background: white;
+      padding: 16px 14px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .source-text {
+      padding: 0 0 12px 0;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #222;
+      border-bottom: 1px solid #e0e4ea;
+    }
+    .source-text p {
+      margin: 0;
+    }
+    .block {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border: 1.5px solid #dce0e6;
+      border-radius: 6px;
+    }
+    .block-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .block-title .badge {
+      background: #7b2ff5;
+      color: white;
+      padding: 0 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 2px; /* уменьшено с 4px до 2px */
+    }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 3px 8px; /* уменьшено с 5px до 3px */
+      border-radius: 4px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .option:hover {
+      background: #f4f6fa;
+    }
+    .option input[type="radio"] {
+      margin-top: 1px;
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .option label {
+      flex: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .option.selected {
+      border-color: #4c6ef5;
+      background: #edf2ff;
+    }
+    .block.correct {
+      border-color: #2b8a3e;
+    }
+    .block.wrong {
+      border-color: #c92a2a;
+    }
+    .block.wrong .option.selected {
+      border-color: #c92a2a;
+      background: #ffe3e3;
+    }
+    .block.correct .option.selected {
+      border-color: #2b8a3e;
+      background: #d3f9d8;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .btn {
+      border: none;
+      padding: 8px 28px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-reset {
+      background: #ffc107;
+      color: #333;
+    }
+    .btn-reset:hover {
+      background: #e0a800;
+    }
+    .btn-check {
+      background: #28a745;
+      color: white;
+    }
+    .btn-check:hover {
+      background: #218838;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback.success {
+      background: #d3f9d8;
+      color: #155724;
+      border: 1.5px solid #2b8a3e;
+      display: block;
+    }
+    .feedback.error {
+      background: #fff5f5;
+      color: #9b2c2c;
+      border: 1.5px solid #c92a2a;
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .container { padding: 12px 10px; }
+      .option { font-size: 12px; padding: 2px 6px; }
+      .block-title { font-size: 12px; }
+      .btn { padding: 8px 20px; font-size: 13px; }
+      .btn-row { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="source-text">
+    <p><strong>Исходный текст:</strong> «Грандиозная премьера весны! 25 марта в 19:00 в городском театре — спектакль „Вишневый сад“ (16+). Успейте занять места, до закрытия продаж осталось всего два дня! Покупайте билеты по „Пушкинской карте“ и получите программку в подарок. Оформляйте заказ прямо сейчас по ссылке на сайт билетного оператора. Постановка создана при поддержке мебельной фабрики „Уют“».</p>
+  </div>
+
+  <!-- Блок 1 -->
+  <div class="block" data-block="1">
+    <div class="block-title"><span class="badge">Блок 1</span> Убираем эпитеты и оценки</div>
+    <div class="options">
+      <div class="option" data-value="0">
+        <input type="radio" name="block1" id="b1o1" value="0">
+        <label for="b1o1">Грандиозная премьера весны! 25 марта в 19:00 в городском театре — спектакль «Вишневый сад» (16+).</label>
+      </div>
+      <div class="option" data-value="1">
+        <input type="radio" name="block1" id="b1o2" value="1">
+        <label for="b1o2">Не пропустите самую ожидаемую постановку сезона — 25 марта в 19:00 в городском театре пройдет спектакль «Вишневый сад» (16+).</label>
+      </div>
+      <div class="option" data-value="2">
+        <input type="radio" name="block1" id="b1o3" value="2">
+        <label for="b1o3">25 марта в 19:00 на основной сцене городского театра состоится показ спектакля «Вишневый сад» (16+).</label>
+      </div>
+      <div class="option" data-value="3">
+        <input type="radio" name="block1" id="b1o4" value="3">
+        <label for="b1o4">25 марта в 19:00 зрителей ждет незабываемый вечер в городском театре на новой версии классического спектакля «Вишневый сад» (16+).</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Блок 2 -->
+  <div class="block" data-block="2">
+    <div class="block-title"><span class="badge">Блок 2</span> Убираем дефицит и срочность</div>
+    <div class="options">
+      <div class="option" data-value="0">
+        <input type="radio" name="block2" id="b2o1" value="0">
+        <label for="b2o1">Успейте занять места, до закрытия продаж осталось всего два дня!</label>
+      </div>
+      <div class="option" data-value="1">
+        <input type="radio" name="block2" id="b2o2" value="1">
+        <label for="b2o2">В зрительном зале осталось меньше десятка свободных кресел на мартовский показ, бронирование скоро закроется.</label>
+      </div>
+      <div class="option" data-value="2">
+        <input type="radio" name="block2" id="b2o3" value="2">
+        <label for="b2o3">Постановка идет с одним антрактом, продолжительность спектакля — 2 часа 20 минут.</label>
+      </div>
+      <div class="option" data-value="3">
+        <input type="radio" name="block2" id="b2o4" value="3">
+        <label for="b2o4">Постановка идет с одним антрактом только один вечер в марте — следующего показа придется ждать до осени.</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Блок 3 -->
+  <div class="block" data-block="3">
+    <div class="block-title"><span class="badge">Блок 3</span> Меняем призыв к покупке на условия входа</div>
+    <div class="options">
+      <div class="option" data-value="0">
+        <input type="radio" name="block3" id="b3o1" value="0">
+        <label for="b3o1">Покупайте билеты по «Пушкинской карте» и получите программку в подарок.</label>
+      </div>
+      <div class="option" data-value="1">
+        <input type="radio" name="block3" id="b3o2" value="1">
+        <label for="b3o2">Используйте баланс вашей «Пушкинской карты» для оплаты билетов на этот спектакль.</label>
+      </div>
+      <div class="option" data-value="2">
+        <input type="radio" name="block3" id="b3o3" value="2">
+        <label for="b3o3">Вход по билетам, мероприятие участвует в программе «Пушкинская карта».</label>
+      </div>
+      <div class="option" data-value="3">
+        <input type="radio" name="block3" id="b3o4" value="3">
+        <label for="b3o4">При приобретении билета по «Пушкинской карте» зрители получают бесплатный доступ к аудиогиду по музею театра.</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Блок 4 -->
+  <div class="block" data-block="4">
+    <div class="block-title"><span class="badge">Блок 4</span> Меняем ссылку оплаты на навигационную</div>
+    <div class="options">
+      <div class="option" data-value="0">
+        <input type="radio" name="block4" id="b4o1" value="0">
+        <label for="b4o1">Оформляйте заказ прямо сейчас по ссылке на сайт билетного оператора.</label>
+      </div>
+      <div class="option" data-value="1">
+        <input type="radio" name="block4" id="b4o2" value="1">
+        <label for="b4o2">Выбрать удобные места в партере и оплатить билет онлайн можно по прямой ссылке в кассу театра.</label>
+      </div>
+      <div class="option" data-value="2">
+        <input type="radio" name="block4" id="b4o3" value="2">
+        <label for="b4o3">Ознакомиться с составом исполнителей и порядком посещения можно на официальном сайте театра в разделе «Афиша».</label>
+      </div>
+      <div class="option" data-value="3">
+        <input type="radio" name="block4" id="b4o4" value="3">
+        <label for="b4o4">Переходите по ссылке на страницу билетного партнера, чтобы оформить электронный билет без сервисного сбора.</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-reset" id="resetBtn">Сбросить</button>
+    <button class="btn btn-check" id="checkBtn">Проверить</button>
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+</div>
+
+<script>
+  const correctAnswers = {
+    1: 2,
+    2: 2,
+    3: 2,
+    4: 2
+  };
+
+  const blocks = document.querySelectorAll('.block');
+  const feedbackEl = document.getElementById('feedback');
+  const checkBtn = document.getElementById('checkBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', function(e) {
+      const radio = this.querySelector('input[type="radio"]');
+      if (radio) {
+        const parentBlock = this.closest('.block');
+        parentBlock.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        radio.checked = true;
+        parentBlock.classList.remove('correct', 'wrong');
+        feedbackEl.className = 'feedback';
+        feedbackEl.style.display = 'none';
+      }
+    });
+    const radio = opt.querySelector('input[type="radio"]');
+    radio.addEventListener('change', function() {
+      const parentBlock = this.closest('.block');
+      parentBlock.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      this.closest('.option').classList.add('selected');
+      parentBlock.classList.remove('correct', 'wrong');
+      feedbackEl.className = 'feedback';
+      feedbackEl.style.display = 'none';
+    });
+  });
+
+  function checkAnswers() {
+    let allCorrect = true;
+    let wrongBlocks = [];
+
+    blocks.forEach((block, index) => {
+      const blockNum = index + 1;
+      const selectedRadio = block.querySelector('input[type="radio"]:checked');
+      if (!selectedRadio) {
+        allCorrect = false;
+        wrongBlocks.push(blockNum);
+        block.classList.add('wrong');
+        block.classList.remove('correct');
+        return;
+      }
+      const selectedValue = parseInt(selectedRadio.value);
+      if (selectedValue === correctAnswers[blockNum]) {
+        block.classList.add('correct');
+        block.classList.remove('wrong');
+      } else {
+        block.classList.add('wrong');
+        block.classList.remove('correct');
+        allCorrect = false;
+        wrongBlocks.push(blockNum);
+      }
+    });
+
+    if (allCorrect) {
+      feedbackEl.className = 'feedback success';
+      feedbackEl.textContent = 'Отлично! Вы убрали оценочные эпитеты, искусственный дефицит, бонус за покупку и прямую ссылку на кассу. Получился чистый информационный пост.';
+      feedbackEl.style.display = 'block';
+    } else {
+      let message;
+      if (wrongBlocks.length === 1) {
+        message = 'Красным помечен блок, где остались признаки рекламы. Сверьтесь с чек-листом и замените фрагмент.';
+      } else {
+        message = 'Красным помечены блоки, где остались признаки рекламы. Сверьтесь с чек-листом и замените эти фрагменты.';
+      }
+      feedbackEl.className = 'feedback error';
+      feedbackEl.textContent = message;
+      feedbackEl.style.display = 'block';
+    }
+  }
+
+  checkBtn.addEventListener('click', checkAnswers);
+
+  resetBtn.addEventListener('click', function() {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    blocks.forEach(b => b.classList.remove('correct', 'wrong'));
+    feedbackEl.className = 'feedback';
+    feedbackEl.style.display = 'none';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Компактный опрос</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: #1a1a1a;
+    line-height: 1.5;
+    padding: 24px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .survey {
+    max-width: 680px;
+    width: 100%;
+  }
+  .survey h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #007B3A;
+    letter-spacing: 0.3px;
+    margin: 0 0 4px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(0,123,58,0.15);
+  }
+  .survey .sub {
+    font-size: 15px;
+    color: #3a3a3a;
+    margin: 0 0 16px 0;
+    font-weight: 400;
+  }
+  .option {
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #fafafa;
+    transition: background 0.2s;
+  }
+  .option:hover {
+    background: #f2f2f2;
+  }
+  .option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .option label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1a1a1a;
+    user-select: none;
+  }
+  .option label .circle {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #c0c0c0;
+    background: #fff;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .option label:hover .circle {
+    border-color: #007B3A;
+  }
+  .option input[type="radio"]:checked + label .circle {
+    border-color: #007B3A;
+    background: #007B3A;
+    box-shadow: inset 0 0 0 3px #fff, 0 0 0 1px #007B3A;
+  }
+  .option .feedback {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.25s ease;
+    margin-top: 0;
+    font-size: 14px;
+    color: #444;
+    line-height: 1.5;
+    padding: 0 0 0 32px;
+  }
+  .option .feedback-inner {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 8px;
+    border: 1px solid #ececec;
+    font-style: italic;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.02);
+  }
+  .option .feedback-inner::before {
+    content: "👍";
+    margin-right: 6px;
+    font-style: normal;
+    opacity: 0.8;
+  }
+  .option .feedback-inner strong {
+    font-style: normal;
+    color: #007B3A;
+    font-weight: 600;
+  }
+  .option input[type="radio"]:checked ~ .feedback {
+    max-height: 250px;
+    opacity: 1;
+    margin-top: 4px;
+  }
+  @media (max-width: 500px) {
+    .survey h1 { font-size: 18px; }
+    .option label { font-size: 14px; gap: 10px; }
+    .option .feedback { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="survey">
+  <h1>C чего начнете перестройку контента в своем учреждении?</h1>
+  <p class="sub">Выберите задачу, которая сейчас актуальна для вас больше всего:</p>
+
+  <div class="option">
+    <input type="radio" name="poll" id="opt1" value="1">
+    <label for="opt1">
+      <span class="circle"></span>
+      <span>Проверим закрепы, описания роликов и отложенные посты в Telegram и YouTube</span>
+    </label>
+    <div class="feedback">
+      <div class="feedback-inner">
+        Верный старт. Архив за прошлые годы трогать не нужно, если вы его не репостите. Достаточно снять с закрепа действующие акции и убрать ссылки на покупку билетов из актуальных описаний видео и отложенных публикаций.
+      </div>
+    </div>
+  </div>
+
+  <div class="option">
+    <input type="radio" name="poll" id="opt2" value="2">
+    <label for="opt2">
+      <span class="circle"></span>
+      <span>Пересмотрим работу со спонсорами и перенесем их упоминания во «ВКонтакте» и на сайт</span>
+    </label>
+    <div class="feedback">
+      <div class="feedback-inner">
+        Отличное решение. Проверьте действующие договоры с партнерами и согласуйте с ними новые форматы размещения на разрешенных площадках с обязательной маркировкой рекламы.
+      </div>
+    </div>
+  </div>
+
+  <div class="option">
+    <input type="radio" name="poll" id="opt3" value="3">
+    <label for="opt3">
+      <span class="circle"></span>
+      <span>Внедрим чек-лист из урока в работу нашего SMM-специалиста</span>
+    </label>
+    <div class="feedback">
+      <div class="feedback-inner">
+        Практичный шаг. Используйте чек-лист как обязательный фильтр перед публикацией каждого анонса в Telegram и YouTube.
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

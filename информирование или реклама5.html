@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карточка 5 — Обзор программ ДШИ</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #003366;
+      line-height: 1.5;
+      padding: 16px 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    #card {
+      max-width: 680px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      padding: 15px 18px;
+    }
+
+    h1 {
+      color: #8b0000;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      color: #000000;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 10px 0 4px;
+    }
+
+    p, .publication-text, .feedback, .option-btn {
+      font-size: 13px;
+    }
+
+    .publication-text {
+      background-color: #f7f9fc;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      color: #000000;
+    }
+
+    .step {
+      margin-top: 4px;
+      padding: 4px 0;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(135deg, #fff8e7, #f7e9c8);
+      border: 1.5px solid #d4b96e;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      color: #000000;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fff3d6, #f0dfb0);
+      border-color: #c4a85c;
+      box-shadow: 0 4px 12px rgba(212, 185, 110, 0.2);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .option-btn:focus-visible {
+      outline: 2px solid #003366;
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: linear-gradient(135deg, #f5f0e0, #ede3c5);
+      border-color: #ccc;
+      box-shadow: none;
+    }
+
+    #reset-btn {
+      display: inline-block;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #8e44ad, #6c3483);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 2px 6px rgba(106, 13, 173, 0.3);
+    }
+
+    #reset-btn:hover {
+      background: linear-gradient(135deg, #7d3c98, #5b2c6f);
+      box-shadow: 0 4px 12px rgba(106, 13, 173, 0.4);
+    }
+
+    #reset-btn:active {
+      transform: scale(0.96);
+    }
+
+    #reset-btn:focus-visible {
+      outline: 2px solid #003366;
+      outline-offset: 2px;
+    }
+
+    .feedback {
+      margin: 8px 0 6px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      background-color: #f0f7ff;
+      color: #003366;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback.correct {
+      background-color: #e6f7e6;
+    }
+
+    .feedback.wrong {
+      background-color: #fff3e0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #e0e7ef;
+      margin: 12px 0 6px;
+    }
+  </style>
+</head>
+<body>
+<div id="card">
+  <h1>Карточка 5. Обзор программ ДШИ по «Пушкинской карте» (Telegram)</h1>
+
+  <h2>Текст публикации</h2>
+  <div class="publication-text">
+    «В Детской школе искусств обновился перечень программ, доступных по „Пушкинской карте“. В этом полугодии в него вошли лекции по истории живописи, цикл занятий по графическому дизайну и мастер-класс по керамике. Последний особенно популярен у молодежи — это лучшая возможность освоить гончарный круг по специальной льготной цене. Подробности о расписании опубликованы на сайте школы».
+  </div>
+
+  <!-- Шаг 1 -->
+  <div id="step1" class="step">
+    <h2>Шаг 1. Определите характер публикации</h2>
+    <button class="option-btn" data-next="step2b">Информирование</button>
+    <button class="option-btn" data-next="step2a">Реклама</button>
+  </div>
+
+  <!-- Ветка 2А (Реклама — верный ответ) -->
+  <div id="step2a" class="step hidden">
+    <h2>Шаг 2. Почему вы так решили?</h2>
+    <button class="option-btn" data-feedback="wrong1">В одном посте перечислено сразу несколько платных услуг учреждения, а сводные подборки платных занятий в Telegram приравниваются к каталогу рекламы</button>
+    <button class="option-btn" data-feedback="wrong2">Публикация связывает государственную программу «Пушкинская карта» с платными коммерческими курсами учреждения, что запрещено правилами программы</button>
+    <button class="option-btn" data-feedback="correct">В тексте выделяется конкретная платная услуга через оценочное сравнение («лучшая возможность») и коммерческий стимул («по специальной льготной цене»)</button>
+    <div id="feedback2a" class="feedback hidden"></div>
+  </div>
+
+  <!-- Ветка 2Б (Информирование — ошибка) -->
+  <div id="step2b" class="step hidden">
+    <h2>Шаг 2. Почему вы решили, что это информирование?</h2>
+    <button class="option-btn" data-feedback="all">Пост написан спокойным тоном, в нем нет призывов купить билет, восклицательных знаков и прямой ссылки на оплату</button>
+    <button class="option-btn" data-feedback="all">Публикация просто знакомит посетителей с обновленным перечнем образовательных программ школы искусств на полугодие</button>
+    <button class="option-btn" data-feedback="all">В тексте дана навигация на информационный раздел сайта школы с расписанием занятий, а не на страницу билетного оператора</button>
+    <div id="feedback2b" class="feedback hidden"></div>
+  </div>
+
+  <hr>
+  <button id="reset-btn" class="hidden">Начать заново</button>
+</div>
+
+<script>
+  (function() {
+    const step1 = document.getElementById('step1');
+    const step2a = document.getElementById('step2a');
+    const step2b = document.getElementById('step2b');
+    const feedback2a = document.getElementById('feedback2a');
+    const feedback2b = document.getElementById('feedback2b');
+    const resetBtn = document.getElementById('reset-btn');
+
+    function showResetButton(visible) {
+      if (visible) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetAll() {
+      step1.classList.remove('hidden');
+      step2a.classList.add('hidden');
+      step2b.classList.add('hidden');
+      feedback2a.classList.add('hidden');
+      feedback2a.textContent = '';
+      feedback2b.classList.add('hidden');
+      feedback2b.textContent = '';
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.disabled = false;
+      });
+      feedback2a.className = 'feedback hidden';
+      feedback2b.className = 'feedback hidden';
+      showResetButton(false);
+    }
+
+    // Шаг 1
+    step1.addEventListener('click', function(e) {
+      const btn = e.target.closest('.option-btn');
+      if (!btn || btn.disabled) return;
+      const next = btn.dataset.next;
+      if (next === 'step2a') {
+        step1.classList.add('hidden');
+        step2a.classList.remove('hidden');
+        showResetButton(true);
+      } else if (next === 'step2b') {
+        step1.classList.add('hidden');
+        step2b.classList.remove('hidden');
+        showResetButton(true);
+      }
+    });
+
+    // Ветка 2А (реклама)
+    step2a.addEventListener('click', function(e) {
+      const btn = e.target.closest('.option-btn');
+      if (!btn || btn.disabled) return;
+      const feedback = btn.dataset.feedback;
+      let message = '';
+      let type = 'correct';
+
+      if (feedback === 'correct') {
+        message = 'Вы абсолютно верно определили и характер публикации, и причину. Начало поста выглядит как нейтральная новость, но фраза про „лучшую возможность“ и „специальную льготную цену“ выделяет конкретный мастер-класс на рынке и формирует к нему коммерческий интерес — это признак рекламы.';
+        type = 'correct';
+      } else {
+        message = 'Вы правильно определили, что это реклама, но ошиблись в причине. Перечислять платные программы по „Пушкинской карте“ в одном посте не запрещено, если подать их списком без оценок. Нарушением текст делают выделение одного мастер-класса („лучшая возможность“) и акцент на „специальной цене“.';
+        type = 'wrong';
+      }
+
+      step2a.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+      feedback2a.textContent = message;
+      feedback2a.className = 'feedback ' + type;
+      feedback2a.classList.remove('hidden');
+    });
+
+    // Ветка 2Б (информирование)
+    step2b.addEventListener('click', function(e) {
+      const btn = e.target.closest('.option-btn');
+      if (!btn || btn.disabled) return;
+      step2b.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+      const message = 'Вы ошиблись: это завуалированная реклама. Отсутствие восклицательных знаков, прямого призыва „купите“ и ссылки на оплату не спасает от штрафа. В третьем предложении автор выделяет конкретный мастер-класс оценочной фразой („лучшая возможность“) и привлекает внимание „специальной льготной ценой“ — для ФАС этого достаточно, чтобы признать пост рекламным.';
+      feedback2b.textContent = message;
+      feedback2b.className = 'feedback wrong';
+      feedback2b.classList.remove('hidden');
+    });
+
+    // Сброс
+    resetBtn.addEventListener('click', resetAll);
+
+    // Инициализация
+    resetAll();
+  })();
+</script>
+</body>
+</html>
