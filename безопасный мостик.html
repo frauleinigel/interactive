@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Безопасный мостик</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f8fafc;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    [hidden] { display: none !important; }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      height: 600px;
+      max-height: 600px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: #f8fafc;
+    }
+
+    .stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1040px;
+      height: 600px;
+      overflow: hidden;
+      transform-origin: top left;
+      background:
+        radial-gradient(circle at 90% 0%, #e9efff, transparent 28%),
+        #f8fafc;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      width: 1040px;
+      height: 600px;
+      padding: 16px 20px;
+      overflow: hidden;
+    }
+
+    .screen.active { display: flex; }
+
+    .btn {
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #059669;
+      box-shadow: 0 4px 10px rgba(5,150,105,.2);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+
+    .btn:hover {
+      background: #047857;
+      transform: translateY(-1px);
+    }
+
+    .reset-btn {
+      position: absolute;
+      left: 20px;
+      bottom: 17px;
+      z-index: 2;
+      padding: 9px 13px;
+      border: 1px solid #f59e0b;
+      border-radius: 9px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .reset-btn:hover { background: #fde68a; }
+
+    /* Вступление */
+
+    .intro-screen.active {
+      align-items: center;
+      padding: 20px 40px;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+      margin-bottom: 5px;
+    }
+
+    .eyebrow {
+      color: #4f62a4;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .intro-title {
+      margin: 3px 0 0;
+      color: #1e3a8a;
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .tag {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #eaf0ff;
+      color: #1e3a8a;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hero-img {
+      display: block;
+      width: 560px;
+      height: 220px;
+      flex: 0 0 auto;
+      margin-bottom: 24px;
+      border: 1px solid #dbe5f5;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .task-text {
+      width: 100%;
+      max-width: 700px;
+      text-align: left;
+    }
+
+    .task-text p {
+      margin: 0 0 7px;
+      color: #17233b;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .intro-actions { margin-top: 12px; }
+
+    .intro-actions .btn,
+    .people-actions .btn {
+      padding: 12px 28px;
+      font-size: 16px;
+    }
+
+    .people-heading {
+      margin: 4px 0 22px;
+      color: #1e3a8a;
+      font-size: 21px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .people {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      width: 100%;
+      height: 425px;
+      flex: 0 0 auto;
+    }
+
+    .person {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+      padding: 16px 17px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(30,58,138,.07);
+    }
+
+    .person-number {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #1e3a8a;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 28px;
+      text-align: center;
+    }
+
+    .person img {
+      width: 90px;
+      height: 90px;
+      flex: 0 0 auto;
+      margin: 27px 0 10px;
+      border: 2px solid #fff;
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(30,58,138,.14);
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .person h2 {
+      flex: 0 0 auto;
+      margin: 0 0 12px;
+      color: #1e3a8a;
+      font-size: 15px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .speech {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      padding: 13px;
+      border: 1px solid #e5eaf3;
+      border-radius: 10px;
+      background: #f8faff;
+    }
+
+    .speech p {
+      margin: 0;
+      color: #17233b;
+      font-size: 15px;
+      line-height: 1.42;
+    }
+
+    .people-actions { margin-top: 16px; }
+
+    /* Общая шапка этапов */
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 220px 1fr 245px;
+      align-items: center;
+      gap: 12px;
+      height: 78px;
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(30,58,138,.05);
+    }
+
+    .step-label {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .bridge-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .risk-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .risk-badge.success {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .bridge {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      height: 36px;
+    }
+
+    .bridge-line {
+      fill: none;
+      stroke: #ef4444;
+      stroke-width: 3;
+      stroke-dasharray: 6 5;
+    }
+
+    .bridge.solved .bridge-line {
+      stroke: #10b981;
+      stroke-dasharray: none;
+    }
+
+    .bridge-dot { opacity: 0; }
+
+    .bridge.solved .bridge-dot {
+      opacity: 1;
+      animation: audience-flow 2s linear infinite;
+    }
+
+    @keyframes audience-flow {
+      from { transform: translateX(0); }
+      to { transform: translateX(100px); }
+    }
+
+    .advisors {
+      display: flex;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .advisor {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 108px;
+      padding: 4px 6px 4px 4px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #1e3a8a;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    .advisor:hover { background: #f5f8ff; }
+
+    .advisor img {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border: 1px solid #dbe5f5;
+      border-radius: 9px;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .task {
+      flex: 0 0 auto;
+      margin: 11px 2px;
+      color: #17233b;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .workspace {
+      display: grid;
+      gap: 12px;
+      height: 365px;
+      flex: 0 0 auto;
+    }
+
+    .workspace-stage1 { grid-template-columns: 55fr 45fr; }
+    .workspace-stage3 { grid-template-columns: 54fr 46fr; }
+
+    .workspace-stage2 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .card {
+      min-width: 0;
+      height: 100%;
+      padding: 15px;
+      overflow: hidden;
+      border: 1px solid #dbe5f5;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(30,58,138,.07);
+    }
+
+    .card h2 {
+      margin: 0;
+      color: #1e3a8a;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .card-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      margin: 5px 0 0;
+      color: #64748b;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .counter {
+      flex: 0 0 auto;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .draft {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid #e5eaf3;
+      border-radius: 10px;
+      background: #f8faff;
+      color: #17233b;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .mine {
+      display: inline;
+      padding: 2px 4px;
+      border: 0;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #78350f;
+      font-size: inherit;
+      line-height: inherit;
+      text-align: left;
+      text-decoration: underline dotted;
+    }
+
+    .mine:hover { background: #fde68a; }
+
+    .mine.fixed {
+      background: #ecfdf5;
+      color: #047857;
+      text-decoration: none;
+    }
+
+    .mine:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 69px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #17233b;
+      font-size: 14px;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .choice.selected {
+      border-color: #8ba9e8;
+      background: #f2f6ff;
+    }
+
+    .choice.wrong {
+      border: 2px solid #ef4444;
+      background: #fef2f2;
+    }
+
+    .choice input {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 0;
+      accent-color: #1e3a8a;
+    }
+
+    .select-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 16px;
+    }
+
+    .select-card.wrong {
+      border: 2px solid #ef4444;
+      background: #fffafa;
+    }
+
+    .select-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .step-number {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 9px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .select-card label {
+      margin-bottom: 6px;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .select-card select {
+      width: 100%;
+      height: 44px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
+      color: #17233b;
+      font-size: 13px;
+    }
+
+    .select-card select:disabled {
+      opacity: 1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .card-hint {
+      margin: 9px 0 0;
+      color: #64748b;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .fragment-card { padding: 13px; }
+
+    .fragments {
+      display: grid;
+      gap: 5px;
+    }
+
+    .fragment {
+      width: 100%;
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #fff;
+      color: #17233b;
+      font-size: 12px;
+      line-height: 1.3;
+      text-align: left;
+    }
+
+    .fragment:hover:not(:disabled) {
+      border-color: #8ba9e8;
+      background: #f8faff;
+    }
+
+    .fragment.selected {
+      border-color: #1e3a8a;
+      background: #eef2ff;
+      color: #1e3a8a;
+    }
+
+    .fragment.wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
+      box-shadow: inset 0 0 0 1px #ef4444;
+    }
+
+    .fragment:disabled { opacity: 1; cursor: default; }
+
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      padding: 13px;
+    }
+
+    .preview-header {
+      flex: 0 0 auto;
+      margin: 2px 0 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #eaf4fa;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .preview {
+      flex: 1;
+      min-height: 0;
+      padding: 14px;
+      overflow: hidden;
+      border: 1px solid #e5eaf3;
+      border-radius: 10px;
+      background: #f8faff;
+      color: #17233b;
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .preview p { margin: 0 0 8px; }
+    .preview p:last-child { margin-bottom: 0; }
+    .placeholder { color: #94a3b8; }
+
+    .preview.compact {
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.22;
+    }
+
+    .preview.compact p { margin-bottom: 5px; }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+      padding-top: 8px;
+    }
+
+    .flash { animation: flash-border .8s ease-in-out 2; }
+
+    @keyframes flash-border {
+      0%, 100% { border-color: #dbe5f5; }
+      50% {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239,68,68,.2);
+      }
+    }
+
+    /* Финал */
+
+    .summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 58px;
+      flex: 0 0 auto;
+      padding: 10px 18px;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      background: #ecfdf5;
+    }
+
+    .summary-banner h1 {
+      margin: 3px 0 0;
+      color: #047857;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .success-label {
+      color: #059669;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .progress-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fff;
+      color: #047857;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .final-workspace {
+      display: grid;
+      grid-template-columns: 42fr 58fr;
+      gap: 14px;
+      height: 435px;
+      flex: 0 0 auto;
+      margin-top: 12px;
+    }
+
+    .bridge-card {
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+    }
+
+    .bridge-image {
+      display: block;
+      width: 100%;
+      height: 210px;
+      flex: 0 0 auto;
+      border: 1px solid #dbe5f5;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: center 65%;
+    }
+
+    .bridge-caption {
+      margin: 18px 2px 0;
+      color: #17233b;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .rules-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 15px 16px;
+    }
+
+    .rules-card h2 {
+      margin: 0 0 6px;
+      color: #1e3a8a;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .skill-text {
+      margin: 0 0 6px;
+      color: #17233b;
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+
+    .list-heading {
+      margin: 0 0 4px;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .steps {
+      margin: 0;
+      padding-left: 18px;
+      color: #17233b;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .steps li + li { margin-top: 3px; }
+
+    .rules-card h3 {
+      margin: 8px 0 6px;
+      color: #047857;
+      font-size: 14.5px;
+    }
+
+    .rules {
+      margin: 0;
+      padding: 9px 12px 9px 27px;
+      border-left: 4px solid #10b981;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: #17233b;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .rules li + li { margin-top: 5px; }
+
+    .restart-btn {
+      padding: 10px 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: #1e3a8a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .restart-btn:hover { background: #f2f6ff; }
+
+    /* Общее модальное окно */
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15,23,42,.55);
+    }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 20px 55px rgba(15,23,42,.28);
+    }
+
+    .modal h2 {
+      margin: 0 30px 12px 0;
+      color: #1e3a8a;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .modal h2.warning { color: #b45309; }
+    .modal h2.error { color: #ef4444; }
+    .modal h2.success { color: #059669; }
+
+    .modal p {
+      margin: 0 0 15px;
+      color: #17233b;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .modal-rule {
+      padding: 12px 14px;
+      border-left: 4px solid #10b981;
+      border-radius: 8px;
+      background: #ecfdf5;
+    }
+
+    .modal-rule strong { color: #047857; }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #64748b;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: #f1f5f9;
+      color: #17233b;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<main class="app" id="app" aria-label="Тренажёр «Безопасный мостик»">
+  <div class="stage" id="stage">
+
+    <!-- ЭКРАН 1 -->
+    <section class="screen intro-screen active" id="screen-intro">
+      <div class="row-top">
+        <div>
+          <div class="eyebrow">Интерактивный управленческий тренажёр</div>
+          <h1 class="intro-title">Безопасный мостик</h1>
+        </div>
+        <span class="tag">СЦЕНАРИЙ · 3 ЭТАПА</span>
+      </div>
+
+      <!-- Изображение 1: концерт, 560×220 px -->
+      <img class="hero-img" width="560" height="220"
+        src="https://www.cultmanager.ru/images/Vibecoding/koncert.jpeg"
+        alt="Концерт на сцене дома культуры">
+
+      <div class="task-text">
+        <p>
+          В городском ДК идёт генеральная репетиция концерта. До старта
+          зимнего фестиваля осталась неделя, а билеты проданы меньше чем наполовину.
+        </p>
+        <p>
+          Представьте, что вы — руководитель этого ДК. Задача — построить
+          «безопасный мостик»: организовать переход постоянной аудитории ДК
+          из Telegram на официальный сайт, во «ВКонтакте» и MAX, где дадите
+          прямую рекламу фестиваля. При этом важно учитывать ограничения
+          закона и обязательства перед спонсором.
+        </p>
+      </div>
+
+      <div class="intro-actions">
+        <button class="btn" type="button" data-go="screen-people">
+          Всё понятно →
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2 -->
+    <section class="screen intro-screen" id="screen-people">
+      <h1 class="people-heading">В кабинет руководителя по очереди заходят трое:</h1>
+
+      <div class="people">
+        <article class="person">
+          <div class="person-number" aria-hidden="true">1</div>
+          <img src="https://www.cultmanager.ru/images/Vibecoding/artem.jpeg"
+            width="90" height="90" alt="Артём, SMM-специалист">
+          <h2>Артём, SMM-специалист</h2>
+          <div class="speech">
+            <p>«Шеф, во „ВКонтакте“ у нас всего 400 подписчиков, а в Telegram —
+              4 000! Давайте кинем в телегу пост: „Бегите в ВК, там розыгрыш
+              билетов и скидки!“ — сразу зал соберём!»</p>
+          </div>
+        </article>
+
+        <article class="person">
+          <div class="person-number" aria-hidden="true">2</div>
+          <img src="https://www.cultmanager.ru/images/Vibecoding/elena-viktorovna.jpeg"
+            width="90" height="90" alt="Елена Викторовна, юрист">
+          <h2>Елена Викторовна, юрист</h2>
+          <div class="speech">
+            <p>«Ни в коем случае без проверки! Такой пост может создать рекламные
+              риски для учреждения и руководителя. Давайте оценим текст,
+              площадку и ссылки до публикации».</p>
+          </div>
+        </article>
+
+        <article class="person">
+          <div class="person-number" aria-hidden="true">3</div>
+          <img src="https://www.cultmanager.ru/images/Vibecoding/igor-sergeevich.jpeg"
+            width="90" height="90" alt="Игорь Сергеевич, спонсор">
+          <h2>Игорь Сергеевич, спонсор</h2>
+          <div class="speech">
+            <p>«Я выделил 150 000 ₽ на зимний фестиваль. Мне нужны охваты.
+              Если моих акций и логотипов не будет в ваших соцсетях —
+              я отзываю бюджет».</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="people-actions">
+        <button class="btn" type="button" data-go="screen-stage1">
+          Построить «безопасный мостик» →
+        </button>
+      </div>
+
+      <button class="reset-btn" type="button" data-reset>Сбросить прогресс</button>
+    </section>
+
+    <!-- ЭКРАН 3 · ЭТАП 1 -->
+    <section class="screen" id="screen-stage1" aria-label="Этап 1 из 3">
+      <header class="topbar" data-step="1"></header>
+
+      <p class="task">
+        SMM-специалист подготовил пост в Telegram со снимками с генеральной
+        репетиции зимнего фестиваля, чтобы перевести зрителей во «ВКонтакте».
+        Замените в тексте опасные по закону «О рекламе» фразы и выберите
+        безопасную ссылку.
+      </p>
+
+      <div class="workspace workspace-stage1">
+        <section class="card" id="draft-card" aria-labelledby="draft-title">
+          <div class="card-heading">
+            <div>
+              <h2 id="draft-title">Черновик поста в Telegram</h2>
+              <p class="card-subtitle">Нажмите на 3 опасные фразы, чтобы заменить их.</p>
+            </div>
+            <span class="counter" id="mine-counter" aria-live="polite">
+              Обезврежено: 0 из 3
+            </span>
+          </div>
+
+          <div class="draft">
+            В ДК прошла генеральная репетиция артистов перед открытием
+            городского зимнего фестиваля искусств.
+
+            <button class="mine" type="button" aria-pressed="false"
+              data-replacement="Больше кадров из-за кулис и фото декораций уже загружены">Подписывайтесь на наше лучшее сообщество во «ВКонтакте»,</button>
+
+            <button class="mine" type="button" aria-pressed="false"
+              data-replacement="в открытый альбом нашей группы во «ВКонтакте».">чтобы участвовать в розыгрыше бесплатных билетов и получить промокод от кофейни!</button>
+
+            В объектив попали солисты оркестра и танцевальные коллективы.
+
+            <button class="mine" type="button" aria-pressed="false"
+              data-replacement="Посмотреть полный фоторепортаж можно по ссылке:">Успейте забрать скидку на билеты до конца недели по ссылке!</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="link-title">
+          <h2 id="link-title">Куда ведёт ссылка из поста?</h2>
+          <p class="card-subtitle">Выберите один вариант.</p>
+
+          <div class="choice-list">
+            <label class="choice">
+              <input type="radio" name="destination" value="payment">
+              <span>На форму оплаты билетов финального концерта</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="destination" value="album">
+              <span>На открытый фотоальбом с генеральной репетиции во «ВКонтакте»</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="destination" value="sponsor">
+              <span>На рекламный пост спонсора во «ВКонтакте»</span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom-bar">
+        <button class="btn" id="check-stage1" type="button">
+          Заложить первую опору мостика
+        </button>
+        <button class="btn" id="next-stage1" type="button"
+          data-go="screen-stage2" hidden>Перейти к этапу 2 →</button>
+      </div>
+      <button class="reset-btn" type="button" data-reset>Сбросить прогресс</button>
+    </section>
+
+    <!-- ЭКРАН 4 · ЭТАП 2 -->
+    <section class="screen" id="screen-stage2" aria-label="Этап 2 из 3">
+      <header class="topbar" data-step="2"></header>
+
+      <p class="task">
+        SMM-специалист готовит анонс зимнего фестиваля для Telegram, чтобы
+        перевести читателей на официальный сайт ДК и в MAX. Соберите
+        4-шаговую связку перехода без рекламных триггеров.
+      </p>
+
+      <div class="workspace workspace-stage2">
+        <section class="card select-card" id="select-card-1">
+          <div class="select-heading">
+            <span class="step-number">1</span>
+            <h2>Что пишем в посте Telegram</h2>
+          </div>
+          <label for="select-1">Формулировка анонса</label>
+          <select id="select-1">
+            <option value="">— Выберите вариант —</option>
+            <option value="promo">Приходите на зимний фестиваль и покупайте билеты со скидкой 15 % по ссылке!</option>
+            <option value="sponsor">Анонс зимнего фестиваля. Спонсор показа — городская сеть кофеен.</option>
+            <option value="valid">25–26 января в городском ДК пройдёт зимний фестиваль искусств (6+).</option>
+          </select>
+          <p class="card-hint">Обратите внимание на содержание и тон сообщения.</p>
+        </section>
+
+        <section class="card select-card" id="select-card-2">
+          <div class="select-heading">
+            <span class="step-number">2</span>
+            <h2>Повод для перехода из Telegram</h2>
+          </div>
+          <label for="select-2">Что предлагаете узнать читателю</label>
+          <select id="select-2">
+            <option value="">— Выберите вариант —</option>
+            <option value="deficit">Чтобы успеть занять последние свободные места в зрительном зале</option>
+            <option value="valid">Чтобы посмотреть подробное расписание площадок и схему прохода</option>
+            <option value="coupon">Чтобы забрать подарочный купон от нашего партнёра</option>
+          </select>
+          <p class="card-hint">Подумайте, какая информация полезна зрителю.</p>
+        </section>
+
+        <section class="card select-card" id="select-card-3">
+          <div class="select-heading">
+            <span class="step-number">3</span>
+            <h2>Куда ведёт ссылка из Telegram</h2>
+          </div>
+          <label for="select-3">Страница назначения</label>
+          <select id="select-3">
+            <option value="">— Выберите вариант —</option>
+            <option value="widget">На виджет билетного оператора для мгновенной оплаты</option>
+            <option value="valid">На информационную страницу фестиваля на официальном сайте ДК</option>
+            <option value="partner">На страницу заказа купонов спонсора</option>
+          </select>
+          <p class="card-hint">Содержание страницы должно соответствовать поводу перехода.</p>
+        </section>
+
+        <section class="card select-card" id="select-card-4">
+          <div class="select-heading">
+            <span class="step-number">4</span>
+            <h2>Где размещаются билеты и спонсор</h2>
+          </div>
+          <label for="select-4">Площадка для размещения</label>
+          <select id="select-4">
+            <option value="">— Выберите вариант —</option>
+            <option value="tg_next">В следующем посте в Telegram-канале учреждения</option>
+            <option value="valid">На странице сайта ДК и в ВК — с проверкой требований к рекламе и erid</option>
+            <option value="personal">В личном Telegram-канале руководителя ДК</option>
+          </select>
+          <p class="card-hint">Требования к рекламе и маркировке зависят от размещения.</p>
+        </section>
+      </div>
+
+      <div class="bottom-bar">
+        <button class="btn" id="check-stage2" type="button">
+          Закрепить второй пролёт мостика
+        </button>
+        <button class="btn" id="next-stage2" type="button"
+          data-go="screen-stage3" hidden>Перейти к этапу 3 →</button>
+      </div>
+      <button class="reset-btn" type="button" data-reset>Сбросить прогресс</button>
+    </section>
+
+    <!-- ЭКРАН 5 · ЭТАП 3 -->
+    <section class="screen" id="screen-stage3" aria-label="Этап 3 из 3">
+      <header class="topbar" data-step="3"></header>
+
+      <p class="task">
+        Чтобы ядро аудитории из Telegram не потерялось, нужно оформить
+        навигационное закреплённое сообщение. Выберите 3 безопасных фрагмента
+        слева и соберите из них закреп для канала ДК.
+      </p>
+
+      <div class="workspace workspace-stage3">
+        <section class="card fragment-card" aria-labelledby="fragments-title">
+          <div class="card-heading">
+            <div>
+              <h2 id="fragments-title">Варианты фрагментов для закрепа</h2>
+              <p class="card-subtitle">Нажмите на 3 безопасных блока.</p>
+            </div>
+            <span class="counter" id="fragment-counter" aria-live="polite">
+              Выбрано: 0 из 3
+            </span>
+          </div>
+
+          <div class="fragments">
+            <button class="fragment" type="button" data-id="1" data-valid="true"
+              aria-pressed="false">Навигация по официальным ресурсам нашего Дома культуры:</button>
+            <button class="fragment" type="button" data-id="2" data-valid="false"
+              aria-pressed="false">Подписывайтесь на наш крутой канал в MAX — там каждую неделю разыгрываем билеты и дарим скидки!</button>
+            <button class="fragment" type="button" data-id="3" data-valid="true"
+              aria-pressed="false">Афиша, описание программ и оформление билетов (в том числе по «Пушкинской карте»): [ссылка на сайт ДК]</button>
+            <button class="fragment" type="button" data-id="4" data-valid="false"
+              aria-pressed="false">Лучшие акции от наших спонсоров и закрытая распродажа абонементов только для подписчиков ВК: [ссылка на ВК]</button>
+            <button class="fragment" type="button" data-id="5" data-valid="true"
+              aria-pressed="false">Фотоотчёты с мероприятий, обсуждения и запись в клубные формирования: [ссылка на ВК] и [ссылка на MAX]</button>
+            <button class="fragment" type="button" data-id="6" data-valid="false"
+              aria-pressed="false">Переходите прямо сейчас, чтобы не упустить выгоду!</button>
+          </div>
+        </section>
+
+        <section class="card preview-card" aria-labelledby="preview-title">
+          <div class="card-heading">
+            <h2 id="preview-title">Предпросмотр закрепа в Telegram</h2>
+          </div>
+          <div class="preview-header">📌 Закреплённое сообщение · Городской ДК</div>
+          <div class="preview" id="preview" aria-live="polite">
+            <p class="placeholder">
+              Нажимайте на подходящие блоки слева, чтобы собрать текст
+              закреплённого сообщения...
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom-bar">
+        <button class="btn" id="check-stage3" type="button">
+          Завершить сборку мостика
+        </button>
+        <button class="btn" id="next-stage3" type="button"
+          data-go="screen-final" hidden>Посмотреть на готовый мостик</button>
+      </div>
+      <button class="reset-btn" type="button" data-reset>Сбросить прогресс</button>
+    </section>
+
+    <!-- ЭКРАН 6 · ФИНАЛ -->
+    <section class="screen" id="screen-final" aria-labelledby="final-title">
+      <header class="summary-banner">
+        <div>
+          <div class="success-label">✓ МОСТИК ПОСТРОЕН</div>
+          <h1 id="final-title">Итоги тренажёра «Безопасный мостик»</h1>
+        </div>
+        <span class="progress-badge">3 из 3 этапов пройдено</span>
+      </header>
+
+      <div class="final-workspace">
+        <section class="card bridge-card" aria-label="Построенный мостик">
+          <!-- Изображение финального мостика; верх слегка подрезается -->
+          <img class="bridge-image" width="380" height="210"
+            src="https://www.cultmanager.ru/images/Vibecoding/mostik.jpeg"
+            alt="Построенный мостик">
+
+          <p class="bridge-caption">
+            Все 3 опоры мостика установлены: вы построили маршрут перехода
+            аудитории из Telegram на разрешённые площадки. Продажи билетов
+            на зимний фестиваль пошли в рост, спонсор доволен охватами,
+            а юрист и SMM-специалист рады, что кампания прошла без нарушений закона.
+          </p>
+        </section>
+
+        <section class="card rules-card" aria-labelledby="skill-title">
+          <div>
+            <h2 id="skill-title">Какой навык вы освоили</h2>
+            <p class="skill-text">
+              Вы освоили навык поэтапного перевода постоянной аудитории
+              из Telegram на сайт, во «ВКонтакте» и MAX для продвижения
+              мероприятия, уделяя внимание содержанию исходного поста.
+            </p>
+            <p class="list-heading">Последовательность этапов:</p>
+            <ol class="steps">
+              <li><strong>Обезвредить пост и ссылку</strong> — убрать призывы
+                подписаться, розыгрыши и скидки, направить читателя на информационный контент.</li>
+              <li><strong>Дать сервисный повод для перехода</strong> —
+                предложить изучить расписание, программу или схему прохода.</li>
+              <li><strong>Оформить навигационный закреп</strong> — описать
+                практическую пользу каждой площадки без обещания бонусов.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h3>Вместе с этим вы запомнили важные правила:</h3>
+            <ul class="rules">
+              <li><strong>Проверяйте и пост, и страницу по ссылке.</strong>
+                Нейтральная подача сама по себе не исключает рекламных рисков.</li>
+              <li><strong>Оценивайте площадку и размещение отдельно.</strong>
+                Билеты, акции и сведения о партнёрах могут подпадать под
+                требования к рекламе и её маркировке.</li>
+              <li><strong>Сверяйтесь с актуальным законом и практикой.</strong>
+                Перед запуском согласуйте формулировки и ссылки с юристом.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom-bar">
+        <button class="restart-btn" type="button" data-reset>
+          ↺ Пройти тренажёр заново
+        </button>
+      </div>
+    </section>
+
+    <!-- ОБЩЕЕ МОДАЛЬНОЕ ОКНО -->
+    <div class="overlay" id="overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true"
+        aria-labelledby="modal-title" aria-describedby="modal-text">
+        <button class="modal-close" id="modal-close" type="button"
+          aria-label="Закрыть окно">×</button>
+        <h2 id="modal-title"></h2>
+        <p id="modal-text"></p>
+        <p class="modal-rule" id="modal-rule" hidden>
+          <strong>Правило:</strong> <span id="modal-rule-text"></span>
+        </p>
+        <button class="btn" id="modal-action" type="button">Закрыть</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  "use strict";
+
+  const app = document.getElementById("app");
+  const stage = document.getElementById("stage");
+  const screens = [...document.querySelectorAll(".screen")];
+  const mines = [...document.querySelectorAll(".mine")];
+  const choices = [...document.querySelectorAll('input[name="destination"]')];
+  const selects = [...document.querySelectorAll(".select-card select")];
+  const fragments = [...document.querySelectorAll(".fragment")];
+  const preview = document.getElementById("preview");
+
+  const overlay = document.getElementById("overlay");
+  const modalTitle = document.getElementById("modal-title");
+  const modalText = document.getElementById("modal-text");
+  const modalRule = document.getElementById("modal-rule");
+  const modalRuleText = document.getElementById("modal-rule-text");
+  const modalAction = document.getElementById("modal-action");
+  const modalClose = document.getElementById("modal-close");
+
+  const state = { solved: { 1: false, 2: false, 3: false } };
+  let previousFocus = null;
+  let modalCallback = null;
+
+  function fitStage() {
+    const scale = Math.min(app.clientWidth / 1040, 1);
+    stage.style.transform = `scale(${scale})`;
+    stage.style.left = `${Math.max(0, (app.clientWidth - 1040 * scale) / 2)}px`;
+  }
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(fitStage).observe(app);
+  } else {
+    window.addEventListener("resize", fitStage);
+  }
+  fitStage();
+
+  function showScreen(id) {
+    screens.forEach(screen => {
+      screen.classList.toggle("active", screen.id === id);
+    });
+  }
+
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => showScreen(button.dataset.go));
+  });
+
+  const destinations = {
+    1: "ВКонтакте",
+    2: "Сайт ДК и MAX",
+    3: "Сайт · ВК · MAX"
+  };
+
+  function renderTopbar(step) {
+    const bar = document.querySelector(`.topbar[data-step="${step}"]`);
+    const done = state.solved[step];
+    const successText = {
+      1: "Первая опора заложена · аудитория переходит",
+      2: "Второй пролёт закреплён · мостик работает",
+      3: "Мостик построен · переходы настроены"
+    }[step];
+
+    bar.innerHTML = `
+      <div><span class="step-label">ЭТАП ${step} ИЗ 3</span></div>
+      <div class="bridge-area">
+        <div class="risk-badge ${done ? "success" : ""}">
+          ${done ? successText : "Возможный риск штрафа: до 500 000 ₽"}
+        </div>
+        <svg class="bridge ${done ? "solved" : ""}" viewBox="0 0 360 36"
+          role="img" aria-label="${done ? "Мостик построен" : "Мостик ещё не построен"}">
+          <rect x="0" y="3" width="112" height="30" rx="8" fill="#eef2ff"/>
+          <text x="56" y="22" text-anchor="middle" fill="#1e3a8a"
+            font-size="12" font-weight="700" font-family="Arial, sans-serif">Telegram</text>
+          <path class="bridge-line" d="M130 18 H230"/>
+          <circle class="bridge-dot" cx="130" cy="18" r="5" fill="#059669"/>
+          <rect x="242" y="3" width="118" height="30" rx="8" fill="#ecfdf5"/>
+          <text x="301" y="22" text-anchor="middle" fill="#047857"
+            font-size="12" font-weight="700" font-family="Arial, sans-serif">${destinations[step]}</text>
+        </svg>
+      </div>
+      <div class="advisors">
+        <button class="advisor" type="button" data-advisor="lawyer"
+          aria-label="Открыть совет юриста">
+          <img width="36" height="36" alt=""
+            src="https://www.cultmanager.ru/images/Vibecoding/elena-viktorovna.jpeg">
+          <span>Совет<br>юриста</span>
+        </button>
+        <button class="advisor" type="button" data-advisor="smm"
+          aria-label="Открыть совет SMM-специалиста">
+          <img width="36" height="36" alt=""
+            src="https://www.cultmanager.ru/images/Vibecoding/artem.jpeg">
+          <span>Совет<br>SMM</span>
+        </button>
+      </div>`;
+
+    bar.querySelectorAll("[data-advisor]").forEach(button => {
+      button.addEventListener("click", () => showAdvice(step, button.dataset.advisor));
+    });
+  }
+
+  function renderTopbars() {
+    [1, 2, 3].forEach(renderTopbar);
+  }
+
+  function openModal(options) {
+    previousFocus = document.activeElement;
+    modalCallback = options.onAction || null;
+    modalTitle.textContent = options.title;
+    modalTitle.className = options.type || "";
+    modalText.textContent = options.text;
+    modalRule.hidden = !options.rule;
+    modalRuleText.textContent = options.rule || "";
+    modalAction.textContent = options.buttonText || "Закрыть";
+    overlay.hidden = false;
+    modalAction.focus();
+  }
+
+  function closeModal(runAction = false) {
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    const callback = modalCallback;
+    modalCallback = null;
+
+    if (previousFocus && previousFocus.isConnected && !previousFocus.hidden) {
+      previousFocus.focus();
+    }
+
+    if (runAction && callback) callback();
+  }
+
+  modalAction.addEventListener("click", () => closeModal(true));
+  modalClose.addEventListener("click", () => closeModal(false));
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeModal(false);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (overlay.hidden) return;
+    if (event.key === "Escape") {
+      closeModal(false);
+    } else if (event.key === "Tab") {
+      if (event.shiftKey && document.activeElement === modalClose) {
+        event.preventDefault();
+        modalAction.focus();
+      } else if (!event.shiftKey && document.activeElement === modalAction) {
+        event.preventDefault();
+        modalClose.focus();
+      }
+    }
+  });
+
+  const advice = {
+    1: {
+      lawyer: "Призыв подписаться на другую соцсеть, обещание розыгрыша и оценочные эпитеты могут создавать рекламные риски.",
+      smm: "Зрителям интересно заглянуть за кулисы и увидеть, как артисты готовятся к фестивалю. Сообщите о полном фоторепортаже без обещаний скидок и акций."
+    },
+    2: {
+      lawyer: "Ссылка на оплату билетов и упоминание спонсора могут создать рекламные риски. В этом задании выберите информационную страницу сайта. Реальный пост, ссылку и страницу назначения нужно проверить с учётом актуального закона и обстоятельств размещения.",
+      smm: "Дайте читателю практическую пользу: расписание площадок и схему прохода. Проверьте, что эти сведения действительно есть на странице, куда ведёт ссылка."
+    },
+    3: {
+      lawyer: "Закреп в Telegram не должен рекламировать другие площадки как «более выгодные» и обещать там скидки или розыгрыши. Используйте нейтральную навигацию по официальным ресурсам учреждения и проверяйте публикацию с учётом актуальных требований закона.",
+      smm: "Объясните подписчикам практическую пользу каждой площадки: где удобно смотреть расписание и билеты, а где искать фотоотчёты и запись в кружки. Так люди перейдут осознанно."
+    }
+  };
+
+  function showAdvice(step, kind) {
+    openModal({
+      title: kind === "lawyer" ? "Совет юриста" : "Совет SMM-специалиста",
+      text: advice[step][kind],
+      buttonText: "Понятно"
+    });
+  }
+
+  /* Этап 1 */
+
+  mines.forEach(button => {
+    button.dataset.original = button.textContent.trim();
+    button.addEventListener("click", () => {
+      if (state.solved[1]) return;
+      const fixed = button.classList.toggle("fixed");
+      button.textContent = fixed ? button.dataset.replacement : button.dataset.original;
+      button.setAttribute("aria-pressed", String(fixed));
+      updateMineCounter();
+    });
+  });
+
+  function updateMineCounter() {
+    const count = mines.filter(button => button.classList.contains("fixed")).length;
+    document.getElementById("mine-counter").textContent = `Обезврежено: ${count} из 3`;
+    return count;
+  }
+
+  choices.forEach(input => {
+    input.addEventListener("change", () => {
+      document.querySelectorAll(".choice").forEach(label => {
+        label.classList.remove("selected", "wrong");
+      });
+      input.closest(".choice").classList.add("selected");
+    });
+  });
+
+  function highlightChoice() {
+    const selected = document.querySelector('input[name="destination"]:checked');
+    if (selected) selected.closest(".choice").classList.add("wrong");
+  }
+
+  function finishStage(step) {
+    state.solved[step] = true;
+
+    if (step === 1) {
+      mines.forEach(button => { button.disabled = true; });
+      choices.forEach(input => { input.disabled = true; });
+    } else if (step === 2) {
+      selects.forEach(select => { select.disabled = true; });
+    } else {
+      fragments.forEach(fragment => { fragment.disabled = true; });
+    }
+
+    document.getElementById(`check-stage${step}`).hidden = true;
+    const next = document.getElementById(`next-stage${step}`);
+    next.hidden = false;
+    renderTopbar(step);
+    next.focus();
+  }
+
+  document.getElementById("check-stage1").addEventListener("click", () => {
+    const selected = document.querySelector('input[name="destination"]:checked');
+    const count = updateMineCounter();
+
+    if (!selected) {
+      openModal({
+        title: "Вы не выбрали, куда ведёт ссылка",
+        text: "Укажите в правой колонке, на какую страницу перейдёт читатель из поста в Telegram.",
+        type: "warning",
+        buttonText: "Вернуться к выбору"
+      });
+      return;
+    }
+
+    if (count !== 3) {
+      openModal({
+        title: "В тексте поста остались рекламные «мины»!",
+        text: `Вы обезвредили только ${count} из 3 опасных фраз. Призыв к подписке, розыгрыш, промокод и скидка могут создать рекламные риски. Найдите и замените оставшиеся фразы.`,
+        type: "error",
+        buttonText: "Исправить ответ",
+        onAction: () => {
+          const card = document.getElementById("draft-card");
+          card.classList.remove("flash");
+          void card.offsetWidth;
+          card.classList.add("flash");
+        }
+      });
+      return;
+    }
+
+    if (selected.value === "payment") {
+      openModal({
+        title: "Ошибка: прямая ссылка на продажу платной услуги",
+        text: "В Telegram запрещено вести аудиторию напрямую на страницу оплаты билетов или форму бронирования. ФАС квалифицирует такой переход как рекламу платной услуги на ресурсе с ограниченным доступом, что грозит учреждению штрафом до 500 000 ₽ по ч. 1 ст. 14.3 КоАП. Выберите нейтральную точку перехода без прямой коммерческой функции.",
+        type: "error",
+        buttonText: "Исправить ответ",
+        onAction: highlightChoice
+      });
+      return;
+    }
+
+    if (selected.value === "sponsor") {
+      openModal({
+        title: "Ошибка: продвижение коммерческого партнёра",
+        text: "Прямая переадресация подписчиков из Telegram на рекламный пост спонсора приравнивается к распространению спонсорской рекламы на запрещённой площадке. Закон запрещает формировать интерес к коммерческим партнёрам и их акциям через такие ссылки. Выберите нейтральный раздел, посвящённый самому событию учреждения, а не партнёру.",
+        type: "error",
+        buttonText: "Исправить ответ",
+        onAction: highlightChoice
+      });
+      return;
+    }
+
+    openModal({
+      title: "Отлично! Первая опора мостика заложена",
+      text: "Вы убрали призыв к подписке, розыгрыш и скидку, а ссылка ведёт на фотоальбом с генеральной репетиции.",
+      rule: "Чтобы безопасно перевести аудиторию из Telegram во «ВКонтакте», ведите ссылку на нейтральный полезный контент (например, фотоотчёт), а не на страницу оплаты или акции. При этом перед публикацией всегда проверяйте весь текст поста и содержимое целевой страницы на соответствие актуальным требованиям закона — сам по себе формат фотоальбома не освобождает от ответственности, если внутри него размещена прямая реклама.",
+      type: "success",
+      buttonText: "Запомнить правило",
+      onAction: () => finishStage(1)
+    });
+  });
+
+  /* Этап 2 */
+
+  selects.forEach(select => {
+    select.addEventListener("change", () => select.closest(".select-card").classList.remove("wrong"));
+  });
+
+  const stage2Errors = [
+    {
+      title: "Ошибка в шаге 1: признаки рекламы в посте Telegram",
+      text: "Скидка с призывом купить билет или упоминание спонсора могут создавать рекламные риски. В этом задании выберите нейтральные факты о событии; юридическая оценка реальной публикации зависит от её содержания и обстоятельств."
+    },
+    {
+      title: "Ошибка в шаге 2: коммерческий стимул для перехода",
+      text: "Указание на дефицит мест и обещание купонов партнёра могут усилить рекламный характер анонса. В этом задании выберите информационный повод для перехода."
+    },
+    {
+      title: "Ошибка в шаге 3: неподходящая точка перехода",
+      text: "Ссылка на оплату или страницу партнёра может создать рекламные риски, а её оценка зависит от контекста. В этом задании выберите информационную страницу, соответствующую обещанному расписанию."
+    },
+    {
+      title: "Ошибка в шаге 4: неверная площадка для продаж и спонсора",
+      text: "Следующий пост учреждения и личный канал руководителя не освобождают от применимых рекламных ограничений. В этом задании выберите сайт ДК и ВК, предварительно проверив требования к каждому размещению."
+    }
+  ];
+
+  document.getElementById("check-stage2").addEventListener("click", () => {
+    document.querySelectorAll(".select-card").forEach(card => card.classList.remove("wrong"));
+
+    if (selects.some(select => !select.value)) {
+      openModal({
+        title: "Собраны не все звенья связки",
+        text: "Заполните все 4 карточки маршрута, чтобы проверить переход из Telegram на сайт и в MAX.",
+        type: "warning",
+        buttonText: "Вернуться к выбору"
+      });
+      return;
+    }
+
+    const wrongIndex = selects.findIndex(select => select.value !== "valid");
+    if (wrongIndex !== -1) {
+      openModal({
+        ...stage2Errors[wrongIndex],
+        type: "error",
+        buttonText: "Исправить ответ",
+        onAction: () => {
+          selects[wrongIndex].closest(".select-card").classList.add("wrong");
+          selects[wrongIndex].focus();
+        }
+      });
+      return;
+    }
+
+    openModal({
+      title: "Отлично! Второй пролёт мостика закреплён",
+      text: "Вы собрали маршрут: анонс в Telegram предлагает изучить расписание на сайте ДК, а размещение информации о билетах и спонсоре предусмотрено на других площадках.",
+      rule: "Сервисная навигация помогает читателю найти расписание, программу или схему прохода. Перед запуском проверьте весь пост, ссылки и посадочную страницу, а также требования к рекламе партнёров и её маркировке. Такой маршрут сам по себе не гарантирует отсутствия штрафа.",
+      type: "success",
+      buttonText: "Запомнить правило",
+      onAction: () => finishStage(2)
+    });
+  });
+
+  /* Этап 3 */
+
+  function selectedFragments() {
+    return fragments
+      .filter(fragment => fragment.classList.contains("selected"))
+      .sort((a, b) => Number(a.dataset.id) - Number(b.dataset.id));
+  }
+
+  function updatePreview() {
+    const selected = selectedFragments();
+    document.getElementById("fragment-counter").textContent = `Выбрано: ${selected.length} из 3`;
+    preview.classList.toggle("compact", selected.length > 3);
+    preview.replaceChildren();
+
+    if (!selected.length) {
+      const paragraph = document.createElement("p");
+      paragraph.className = "placeholder";
+      paragraph.textContent = "Нажимайте на подходящие блоки слева, чтобы собрать текст закреплённого сообщения...";
+      preview.appendChild(paragraph);
+      return;
+    }
+
+    selected.forEach(fragment => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = fragment.textContent.trim();
+      preview.appendChild(paragraph);
+    });
+  }
+
+  fragments.forEach(fragment => {
+    fragment.addEventListener("click", () => {
+      if (state.solved[3]) return;
+      const selected = fragment.classList.toggle("selected");
+      fragment.classList.remove("wrong");
+      fragment.setAttribute("aria-pressed", String(selected));
+      updatePreview();
+    });
+  });
+
+  document.getElementById("check-stage3").addEventListener("click", () => {
+    const selected = selectedFragments();
+    fragments.forEach(fragment => fragment.classList.remove("wrong"));
+
+    if (selected.length !== 3) {
+      openModal({
+        title: "Нужно выбрать ровно 3 блока",
+        text: `Сейчас выбрано ${selected.length} из 3. Оставьте в закрепе только три нейтральных фрагмента, которые формируют навигацию по ресурсам ДК.`,
+        type: "warning",
+        buttonText: "Вернуться к выбору"
+      });
+      return;
+    }
+
+    const wrong = selected.filter(fragment => fragment.dataset.valid === "false");
+    if (wrong.length) {
+      openModal({
+        title: "В закрепе остались признаки рекламы",
+        text: "Обещание розыгрышей, скидок, закрытых распродаж от спонсоров или призывы «не упустить выгоду» могут создавать рекламные риски. Уберите выделенные красным блоки и замените их на нейтральные.",
+        type: "error",
+        buttonText: "Исправить ответ",
+        onAction: () => {
+          wrong.forEach(fragment => fragment.classList.add("wrong"));
+          wrong[0].focus();
+        }
+      });
+      return;
+    }
+
+    openModal({
+      title: "Поздравляем! «Безопасный мостик» полностью построен",
+      text: "Вы собрали навигационный закреп без рекламных обещаний. Подписчики понимают, зачем переходить на сайт, во «ВКонтакте» и в MAX.",
+      rule: "Закреплённое сообщение в Telegram может работать как нейтральный справочник по официальным ресурсам организации: укажите, какую практическую информацию зритель найдёт на каждой площадке, и избегайте призывов к покупке или обещаний бонусов за переход. Перед публикацией проверьте текст и ссылки с учётом действующих требований закона.",
+      type: "success",
+      buttonText: "Запомнить правило",
+      onAction: () => finishStage(3)
+    });
+  });
+
+  /* Сброс всех ответов и переход к первому экрану. */
+
+  function resetTrainer() {
+    overlay.hidden = true;
+    modalCallback = null;
+    state.solved = { 1: false, 2: false, 3: false };
+
+    mines.forEach(button => {
+      button.classList.remove("fixed");
+      button.textContent = button.dataset.original;
+      button.disabled = false;
+      button.setAttribute("aria-pressed", "false");
+    });
+
+    choices.forEach(input => {
+      input.checked = false;
+      input.disabled = false;
+      input.closest(".choice").classList.remove("selected", "wrong");
+    });
+
+    selects.forEach(select => {
+      select.value = "";
+      select.disabled = false;
+      select.closest(".select-card").classList.remove("wrong");
+    });
+
+    fragments.forEach(fragment => {
+      fragment.disabled = false;
+      fragment.classList.remove("selected", "wrong");
+      fragment.setAttribute("aria-pressed", "false");
+    });
+
+    document.getElementById("draft-card").classList.remove("flash");
+
+    [1, 2, 3].forEach(step => {
+      document.getElementById(`check-stage${step}`).hidden = false;
+      document.getElementById(`next-stage${step}`).hidden = true;
+    });
+
+    updateMineCounter();
+    updatePreview();
+    renderTopbars();
+    showScreen("screen-intro");
+  }
+
+  document.querySelectorAll("[data-reset]").forEach(button => {
+    button.addEventListener("click", resetTrainer);
+  });
+
+  renderTopbars();
+</script>
+</body>
+</html>
